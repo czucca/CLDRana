@@ -1,0 +1,19 @@
+Package: CLDRana
+Title: Tools for the Analysis of Causal Loop Diagrams
+Version: 0.1.0
+Authors@R:
+    person("Claudia", "Zucca", email = "claudia.zucca@hotmail.it",
+           role = c("aut", "cre"))
+Description: Construction, validation and analysis of causal loop diagrams
+    (CLDs) used in system dynamics modelling. Provides a lightweight data
+    model built on signed edge lists, detection and polarity classification
+    of feedback loops, node-level and strongly connected component
+    statistics, and export of diagrams in Graphviz DOT format. Implemented
+    in base R with no runtime dependencies.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Suggests:
+    igraph,
+    network
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 8.0.0
