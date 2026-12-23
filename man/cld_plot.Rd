@@ -35,7 +35,9 @@ cld_plot(
 \item{seed}{Optional integer seed (reproducibility of the spring layout).}
 }
 \value{
-A ggplot object (invisibly testable: class \code{"gg"} \code{"ggplot"}).
+A ggplot object, drawn immediately when called interactively
+(class \code{"ggraph"} \code{"ggplot"}; also returned invisibly for further
+modification with \code{+}).
 }
 \description{
 \code{cld_plot()} draws the whole diagram: variables as labelled nodes, causal

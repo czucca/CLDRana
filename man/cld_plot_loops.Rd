@@ -34,7 +34,9 @@ a faded outer ring. Default \code{TRUE}.}
 \code{12}.}
 }
 \value{
-A ggplot object (invisibly testable: class \code{"gg"} \code{"ggplot"}).
+A ggplot object, drawn immediately when called interactively
+(class \code{"ggraph"} \code{"ggplot"}; also returned invisibly for further
+modification with \code{+}).
 }
 \description{
 \code{cld_plot_loops()} draws the loop-centric view of a CLD in the style of

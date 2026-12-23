@@ -21,7 +21,9 @@
 #'   `12`.
 #' @param seed Optional integer seed (reproducibility of the spring layout).
 #'
-#' @return A ggplot object (invisibly testable: class `"gg"` `"ggplot"`).
+#' @return A ggplot object, drawn immediately when called interactively
+#'   (class `"ggraph"` `"ggplot"`; also returned invisibly for further
+#'   modification with `+`).
 #'
 #' @seealso [cld_plot_loops()] for the loop-centric circular view.
 #'
@@ -101,6 +103,7 @@ cld_plot <- function(x, layout = c("spring", "circular"), coords = NULL,
     ggplot2::theme_void() +
     ggplot2::theme(legend.position = "bottom",
                    plot.title = ggplot2::element_text(hjust = 0.5))
+  print(p)   # draw immediately in interactive sessions
   invisible(p)
 }
 
@@ -128,7 +131,9 @@ cld_plot <- function(x, layout = c("spring", "circular"), coords = NULL,
 #' @param label_width Characters per line for wrapped node labels. Default
 #'   `12`.
 #'
-#' @return A ggplot object (invisibly testable: class `"gg"` `"ggplot"`).
+#' @return A ggplot object, drawn immediately when called interactively
+#'   (class `"ggraph"` `"ggplot"`; also returned invisibly for further
+#'   modification with `+`).
 #'
 #' @seealso [cld_plot()] for the whole-diagram view, [cld_loops()] for the
 #'   loop table.
@@ -276,6 +281,7 @@ cld_plot_loops <- function(x, loops = NULL, include_rest = TRUE,
                       ")", sep = "")
     ) +
     ggplot2::coord_equal()
+  print(p)   # draw immediately in interactive sessions
   invisible(p)
 }
 
