@@ -50,8 +50,10 @@ CLDRana::cld_loops(cld)         # one row per loop: node names, length, R/B pola
 CLDRana::cld_loop_summary(cld)  # counts by length x polarity
 ```
 
-> Convention: CLDRana is **never attached** — all functions are called with
-> the `CLDRana::` prefix, so the package never modifies the search path.
+> Convention: the code snippets in this README call functions with the
+> `CLDRana::` prefix, so they run whether or not the package is attached.
+> As a user you are of course free to `library(CLDRana)` and call functions
+> bare — the package works both ways.
 
 ## Component 2 — Leverage points *(participation implemented; centralities, CUG tests and triangulation next)*
 
