@@ -190,12 +190,26 @@ cld_loop_summary <- function(x) {
 # smallest node comes first (Johnson's enumeration principle).
 # @noRd
 .enumerate_loops <- function(adj, min_length, max_length) {
+  .enumerate_loops_budgeted(adj, min_length, max_length,
+                            .Machine$integer.max)$cycles
+}
+
+# Budgeted variant: stops once `budget` distinct loops have been recorded,
+# returning them together with a truncation flag (censoring guard for
+# Monte-Carlo use on random graphs, where loop counts are exponential).
+# @noRd
+.enumerate_loops_budgeted <- function(adj, min_length, max_length, budget) {
   keys <- new.env(parent = emptyenv())
   out <- list()
+  stopped <- FALSE
+  count <- 0L
   for (start in names(adj)) {
+    if (stopped) break
     # depth-first search rooted at `start`; `path` includes the root
     dfs <- function(v, path) {
+      if (stopped) return()
       for (nb in adj[[v]]) {
+        if (stopped) return()
         if (identical(nb, start)) {
           len <- length(path)
           if (len >= min_length && len <= max_length) {
@@ -203,7 +217,12 @@ cld_loop_summary <- function(x) {
             key <- paste(cyc, collapse = "->")
             if (!isTRUE(exists(key, envir = keys, inherits = FALSE))) {
               assign(key, TRUE, envir = keys)
+              count <<- count + 1L
               out[[length(out) + 1L]] <<- cyc
+              if (count >= budget) {
+                stopped <<- TRUE
+                return()
+              }
             }
           }
         } else if (!nb %in% path && length(path) < max_length) {
@@ -213,7 +232,7 @@ cld_loop_summary <- function(x) {
     }
     dfs(start, start)
   }
-  out
+  list(cycles = out, truncated = stopped)
 }
 
 # Rotate a cycle (no repeated final node) so its smallest node is first ------

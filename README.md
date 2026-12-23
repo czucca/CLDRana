@@ -63,6 +63,16 @@ statistically validated approach of Zucca et al. (2023, *Health & Place*).
   the two counts are reported separately, never merged. It reuses the loop
   enumeration engine of component 1 (one enumeration, two consumers) but
   belongs, conceptually, to the leverage-point analysis.
+- **`cld_cug_participation(x, max_length, min_length, max_loops, statistic,
+  nsim, alpha, seed)`** *(implemented)* — the standalone CUG validation of
+  loop participation, deliberately **outside** the `cld_leverage()`
+  triangulation: participation is an *alternative* evidence family to the
+  centrality measures, not a complementary one. The test compares the
+  concentration of loop membership (max count, or its share of all loops)
+  against random digraphs of the same size and density. Loop enumeration is
+  bounded on both sides — `max_length` defines which loops count,
+  `max_loops` is a censoring budget that guarantees the Monte-Carlo
+  terminates — and censoring is reported, never hidden.
 - **`cld_centrality(x)`** *(planned)* — degree, betweenness and eigenvector
   centrality (sign-aware, with a convergence check).
 - **`cld_cug_test(x, measure)`** *(planned)* — conditional uniform graph (CUG)
