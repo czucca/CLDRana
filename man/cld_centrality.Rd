@@ -29,7 +29,9 @@ adjacency. When the sign structure prevents convergence (e.g. a diagram
 whose dominant feedback is a single balancing loop, whose adjacency has a
 complex spectrum), the function falls back to the magnitude matrix
 \code{abs(A)} with a warning; the returned values are then based on link
-magnitudes and are rescaled so the maximum equals 1.
+magnitudes and are rescaled so the maximum equals 1. For \emph{acyclic}
+diagrams the dominant eigenvalue is 0 and the eigenvector column is 0 for
+all variables (the measure is degenerate without feedback).
 }
 \examples{
 edg <- data.frame(

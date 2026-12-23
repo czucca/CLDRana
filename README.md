@@ -74,14 +74,30 @@ statistically validated approach of Zucca et al. (2023, *Health & Place*).
   variables that rank highest consistently across them. No composite score is
   baked: the families are presented side by side.
 
-## Component 3 — Fuzzy CLDs *(planned)*
+## Component 3 — Fuzzy CLDs *(FCLD core implemented; FCP/community detection layer planned)*
 
-Support for qualitative information on links, based on the authors' published
-work on fuzzy causal loop diagrams (Zucca, Dortmans, Bocsárdi & Kaymak, IPMU
-2026) and on fuzzy flow capacity pre-processing for community detection
-(Bucci Cintra, Zucca & Kaymak, FUZZ-IEEE 2025). Scope: representation of
-qualitative/fuzzy link information in the `cldrana` data model, computational
-analysis over such diagrams, and community detection.
+Support for qualitative information and computational analysis, based on the
+authors' published work.
+
+- **`cld_fuzzy(x, damping, walks, walk_length, seed)`** *(implemented)* —
+  converts a `cldrana` diagram into a **Fuzzy Causal Loop Diagram (FCLD)**:
+  a modified random walk (Algorithm 1 of Zucca, Dortmans, Bocsárdi & Kaymak,
+  IPMU 2026) learns, from the diagram's own structure, an importance weight in
+  [-1, 1] for every causal relationship (magnitude = topological importance,
+  sign = polarity). Returns the diagram as class `fcldrana` with the `weights`
+  matrix.
+- **`cld_fuzzy_stability(f, runs, seed)`** *(implemented)* — the paper's
+  validation: per-edge mean/sd/CV over independent runs, median CV (below 10%
+  indicates stable weights), and median pairwise Pearson correlation of the
+  weight vectors.
+- **`cld_fuzzy_centrality(f)`** *(implemented)* — weighted strength degrees,
+  weighted betweenness (causal distance = inverse importance) and weighted
+  eigenvector centrality: the FCLD-side evidence for leverage-point analysis,
+  same shape as `cld_centrality()`.
+- **FCP / community detection** *(planned)* — the customizable flow capacity
+  pre-processing of Bucci Cintra, Zucca & Kaymak (FUZZ-IEEE 2025) on top of
+  the FCLD weights, with directed modularity, NMI and kappa quality
+  functions.
 
 ## Component 4 — Visualization *(planned)*
 
