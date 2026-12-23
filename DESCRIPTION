@@ -5,12 +5,16 @@ Authors@R:
     person("Claudia", "Zucca", email = "claudia.zucca@hotmail.it",
            role = c("aut", "cre"))
 Description: Construction, validation and analysis of causal loop diagrams
-    (CLDs) used in system dynamics modelling. Provides a lightweight data
-    model built on signed edge lists, detection and polarity classification
-    of feedback loops, node-level and strongly connected component
-    statistics, and export of diagrams in Graphviz DOT format. Implemented
-    in base R with no runtime dependencies.
+    (CLDs) used in system dynamics modelling. Diagrams are imported from
+    signed edge lists, 'igraph' and 'network' objects into a common validated
+    data object. Provides feedback loop enumeration and counting, loop
+    participation measures, leverage point analysis with conditional uniform
+    graph validation, and Fuzzy Causal Loop Diagrams whose edge weights are
+    learned from the diagram structure. Implemented in base R with no runtime
+    dependencies.
 License: MIT + file LICENSE
+URL: https://github.com/czucca/CLDRana
+BugReports: https://github.com/czucca/CLDRana/issues
 Encoding: UTF-8
 Suggests:
     igraph,
