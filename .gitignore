@@ -3,3 +3,4 @@
 .RData
 *.Rcheck/
 .Rproj.user
+Rplots.pdf
