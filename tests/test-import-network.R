@@ -1,5 +1,4 @@
 ## tests/test-import-network.R — import from network objects (optional dep)
-library(CLDRana)
 skip <- !requireNamespace("network", quietly = TRUE)
 if (skip) {
   cat("test-import-network.R: SKIPPED (network not installed)\n")
@@ -15,7 +14,7 @@ if (skip) {
   }
 
   ## sign attribute ------------------------------------------------------------
-  x <- import_cld(net_add(c("+", "-")))
+  x <- CLDRana::import_cld(net_add(c("+", "-")))
   stopifnot(inherits(x, "cldrana"))
   stopifnot(identical(x$nodes, c("A", "B", "C")))
   stopifnot(identical(x$edges$from, c("A", "B")))
@@ -23,9 +22,9 @@ if (skip) {
   stopifnot(identical(x$edges$sign, c(1L, -1L)))
 
   ## weight attribute (auto falls back to it when sign is absent) ---------------
-  xw <- import_cld(net_add(c("+", "-"), attr_name = "weight"))
+  xw <- CLDRana::import_cld(net_add(c("+", "-"), attr_name = "weight"))
   stopifnot(identical(xw$edges$sign, c(1L, -1L)))
-  xw2 <- import_cld(net_add(c("+", "-"), attr_name = "weight"),
+  xw2 <- CLDRana::import_cld(net_add(c("+", "-"), attr_name = "weight"),
                     polarity = "weight")
   stopifnot(identical(xw2$edges$sign, c(1L, -1L)))
 
@@ -34,7 +33,7 @@ if (skip) {
   network::set.edge.attribute(net_both, "weight", c("+", "-"))
   warn <- NULL
   res <- withCallingHandlers(
-    import_cld(net_both),
+    CLDRana::import_cld(net_both),
     warning = function(w) { warn <<- conditionMessage(w); invokeRestart("muffleWarning") })
   stopifnot(is.null(warn))
   stopifnot(identical(res$edges$sign, c(1L, -1L)))
@@ -44,17 +43,17 @@ if (skip) {
   network::set.edge.attribute(net_conf, "weight", c("-", "+"))
   warn <- NULL
   res <- withCallingHandlers(
-    import_cld(net_conf),
+    CLDRana::import_cld(net_conf),
     warning = function(w) { warn <<- conditionMessage(w); invokeRestart("muffleWarning") })
   stopifnot(!is.null(warn), grepl("disagree", warn))
   stopifnot(identical(res$edges$sign, c(1L, -1L)))
 
   ## polarity = "weight" forces the weight attribute ----------------------------
-  res <- import_cld(net_conf, polarity = "weight")
+  res <- CLDRana::import_cld(net_conf, polarity = "weight")
   stopifnot(identical(res$edges$sign, c(-1L, 1L)))
 
   ## numeric polarity values are accepted ---------------------------------------
-  xnum <- import_cld(net_add(c(1, -1)))
+  xnum <- CLDRana::import_cld(net_add(c(1, -1)))
   stopifnot(identical(xnum$edges$sign, c(1L, -1L)))
 
   ## errors ---------------------------------------------------------------------
@@ -63,16 +62,16 @@ if (skip) {
     stopifnot(inherits(res, "error"))
     stopifnot(grepl(pattern, conditionMessage(res), fixed = TRUE))
   }
-  expect_error(import_cld(net_add(NULL)),
+  expect_error(CLDRana::import_cld(net_add(NULL)),
                "neither a 'sign' nor a 'weight'")
-  expect_error(import_cld(net_add(NULL), polarity = "sign"),
+  expect_error(CLDRana::import_cld(net_add(NULL), polarity = "sign"),
                "no 'sign' edge attribute")
-  expect_error(import_cld(net_add(c("+", "?"))), "invalid polarity value")
+  expect_error(CLDRana::import_cld(net_add(c("+", "?"))), "invalid polarity value")
   expect_error(
-    import_cld(net_add(c("+", "-"), directed = FALSE)),
+    CLDRana::import_cld(net_add(c("+", "-"), directed = FALSE)),
     "undirected network"
   )
-  expect_error(import_cld("not a network"), "no applicable method")
+  expect_error(CLDRana::import_cld("not a network"), "no applicable method")
 
   cat("test-import-network.R: all tests passed\n")
 }

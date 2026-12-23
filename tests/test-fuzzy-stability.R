@@ -1,16 +1,15 @@
-## tests/test-fuzzy-stability.R — cld_fuzzy_stability()
-library(CLDRana)
+## tests/test-fuzzy-stability.R — CLDRana::cld_fuzzy_stability()
 
-cyc <- import_cld(data.frame(from = c("A", "B"), to = c("B", "A"),
+cyc <- CLDRana::import_cld(data.frame(from = c("A", "B"), to = c("B", "A"),
                              sign = c("+", "+"), stringsAsFactors = FALSE))
-f <- cld_fuzzy(cyc, seed = 1)
+f <- CLDRana::cld_fuzzy(cyc, seed = 1)
 
 ## stability on the 4-link population diagram ----------------------------------
-pop <- import_cld(data.frame(
+pop <- CLDRana::import_cld(data.frame(
   from = c("Population", "Births", "Population", "Deaths"),
   to = c("Births", "Population", "Deaths", "Population"),
   sign = c("+", "+", "+", "-"), stringsAsFactors = FALSE))
-st <- cld_fuzzy_stability(cld_fuzzy(pop, seed = 1), runs = 30, seed = 2)
+st <- CLDRana::cld_fuzzy_stability(CLDRana::cld_fuzzy(pop, seed = 1), runs = 30, seed = 2)
 stopifnot(identical(names(st),
                     c("edges", "median_cv", "median_pearson", "runs")))
 stopifnot(nrow(st$edges) == 4L)
@@ -27,20 +26,20 @@ stopifnot(all(is.finite(st$edges$cv)), all(st$edges$cv < 10))
 stopifnot(is.finite(st$median_cv), is.finite(st$median_pearson))
 
 ## reproducibility --------------------------------------------------------------
-st2 <- cld_fuzzy_stability(cld_fuzzy(pop, seed = 1), runs = 30, seed = 2)
+st2 <- CLDRana::cld_fuzzy_stability(CLDRana::cld_fuzzy(pop, seed = 1), runs = 30, seed = 2)
 stopifnot(identical(st$edges, st2$edges))
 stopifnot(identical(st$median_pearson, st2$median_pearson))
 
 ## runs argument is honoured ----------------------------------------------------
-st1 <- cld_fuzzy_stability(f, runs = 1, seed = 3)
+st1 <- CLDRana::cld_fuzzy_stability(f, runs = 1, seed = 3)
 stopifnot(identical(st1$runs, 1L), is.na(st1$median_pearson) ||
             st1$median_pearson == 1)  # one run: no pairs
 
 ## errors -----------------------------------------------------------------------
-res <- tryCatch(cld_fuzzy_stability(cyc), error = function(e) e)
+res <- tryCatch(CLDRana::cld_fuzzy_stability(cyc), error = function(e) e)
 stopifnot(inherits(res, "error"))
 stopifnot(grepl("must be a fuzzified diagram", conditionMessage(res)))
-res <- tryCatch(cld_fuzzy_stability(f, runs = 0), error = function(e) e)
+res <- tryCatch(CLDRana::cld_fuzzy_stability(f, runs = 0), error = function(e) e)
 stopifnot(inherits(res, "error"))
 
 cat("test-fuzzy-stability.R: all tests passed\n")

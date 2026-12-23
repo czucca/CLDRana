@@ -57,8 +57,8 @@
 #'   to = c("Births", "Population", "Deaths", "Population"),
 #'   sign = c("+", "+", "+", "-")
 #' )
-#' cld_centrality(import_cld(edg))
-#' cld_centrality(import_cld(edg), signed = TRUE, beta = -0.1)
+#' CLDRana::cld_centrality(CLDRana::import_cld(edg))
+#' CLDRana::cld_centrality(CLDRana::import_cld(edg), signed = TRUE, beta = -0.1)
 #' @export
 cld_centrality <- function(x, signed = FALSE, beta = NULL) {
   .check_cld(x)

@@ -79,7 +79,7 @@ edg <- data.frame(
   to = c("Births", "Population", "Deaths", "Population"),
   sign = c("+", "+", "+", "-")
 )
-cld_cug_participation(import_cld(edg), nsim = 200, seed = 1)
+CLDRana::cld_cug_participation(CLDRana::import_cld(edg), nsim = 200, seed = 1)
 }
 \references{
 Butts, C. T. (2008). Social network analysis: A methodological

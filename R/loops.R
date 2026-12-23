@@ -40,7 +40,7 @@
 #'   to = c("Births", "Population", "Deaths", "Population"),
 #'   sign = c("+", "+", "+", "-")
 #' )
-#' cld_loops(import_cld(edg))
+#' CLDRana::cld_loops(CLDRana::import_cld(edg))
 #' @export
 cld_loops <- function(x, min_length = 1, max_length = NULL) {
   .check_cld(x)
@@ -88,7 +88,7 @@ cld_loops <- function(x, min_length = 1, max_length = NULL) {
 #'   to = c("Births", "Population", "Deaths", "Population"),
 #'   sign = c("+", "+", "+", "-")
 #' )
-#' cld_loop_summary(import_cld(edg))
+#' CLDRana::cld_loop_summary(CLDRana::import_cld(edg))
 #' @export
 cld_loop_summary <- function(x) {
   loops <- if (inherits(x, "cldrana")) cld_loops(x) else x

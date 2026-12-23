@@ -32,7 +32,7 @@
 #'   sign = c("+", "+", "+", "-")
 #' )
 #' \dontrun{
-#' cld_plot(import_cld(edg))
+#' CLDRana::cld_plot(CLDRana::import_cld(edg))
 #' }
 #' @export
 cld_plot <- function(x, layout = c("spring", "circular"), coords = NULL,
@@ -140,7 +140,7 @@ cld_plot <- function(x, layout = c("spring", "circular"), coords = NULL,
 #'   sign = c("+", "+", "+", "-")
 #' )
 #' \dontrun{
-#' cld_plot_loops(import_cld(edg))
+#' CLDRana::cld_plot_loops(CLDRana::import_cld(edg))
 #' }
 #' @export
 cld_plot_loops <- function(x, loops = NULL, include_rest = TRUE,

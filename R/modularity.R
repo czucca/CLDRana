@@ -28,8 +28,8 @@
 #' @examples
 #' A <- matrix(0, 3, 3)
 #' A[1, 2] <- 1; A[2, 3] <- 1; A[3, 1] <- 1
-#' cld_modularity(A, membership = c(1, 1, 2))    # two pairs together
-#' cld_modularity(A, membership = c(1, 2, 3))   # nothing together
+#' CLDRana::cld_modularity(A, membership = c(1, 1, 2))    # two pairs together
+#' CLDRana::cld_modularity(A, membership = c(1, 2, 3))   # nothing together
 #' @export
 cld_modularity <- function(A, membership) {
   if (!is.matrix(A) || nrow(A) != ncol(A)) {

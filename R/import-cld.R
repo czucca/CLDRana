@@ -41,7 +41,7 @@
 #'   to = c("Births", "Population", "Deaths", "Population"),
 #'   sign = c("+", "+", "+", "-")
 #' )
-#' import_cld(edg)
+#' CLDRana::import_cld(edg)
 #' @export
 import_cld <- function(x, polarity = c("auto", "sign", "weight"), ...) {
   UseMethod("import_cld")

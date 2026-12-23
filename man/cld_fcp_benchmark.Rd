@@ -64,7 +64,7 @@ hundred nodes: it runs one max-flow per link, so keep \code{n} moderate
 (up to ~250 with patience).
 }
 \examples{
-b <- cld_fcp_benchmark(n = 20, min_community = 4, seed = 1)
+b <- CLDRana::cld_fcp_benchmark(n = 20, min_community = 4, seed = 1)
 table(b$communities)
 }
 \references{

@@ -1,5 +1,4 @@
-## tests/test-loops.R — cld_loops() and cld_loop_summary()
-library(CLDRana)
+## tests/test-loops.R — CLDRana::cld_loops() and CLDRana::cld_loop_summary()
 
 ## worked example from docs/loop-participation.pdf ---------------------------
 edg <- data.frame(
@@ -11,8 +10,8 @@ edg <- data.frame(
            "+", "+", "+", "+", "+"),
   stringsAsFactors = FALSE
 )
-x <- import_cld(edg)
-loops <- cld_loops(x)
+x <- CLDRana::import_cld(edg)
+loops <- CLDRana::cld_loops(x)
 
 ## six loops: 3 reinforcing, 3 balancing, in the expected order --------------
 stopifnot(nrow(loops) == 6L)
@@ -37,38 +36,38 @@ stopifnot(all(vapply(loops$nodes, function(ns) all(ns %in% c("A", "B", "C", "D",
                      logical(1))))
 
 ## summary table --------------------------------------------------------------
-s <- cld_loop_summary(x)
+s <- CLDRana::cld_loop_summary(x)
 stopifnot(identical(s$length, c(2L, 3L, NA_integer_)))
 stopifnot(identical(s$reinforcing, c(2L, 1L, 3L)))
 stopifnot(identical(s$balancing, c(1L, 2L, 3L)))
 stopifnot(identical(s$total, c(3L, 3L, 6L)))
 
-## summary can consume the cld_loops() output directly ------------------------
-s2 <- cld_loop_summary(loops)
+## summary can consume the CLDRana::cld_loops() output directly ------------------------
+s2 <- CLDRana::cld_loop_summary(loops)
 stopifnot(identical(s, s2))
 
 ## self-loops: included at min_length = 1, excluded at min_length = 2 ---------
-self <- import_cld(data.frame(from = "A", to = "A", sign = "+",
+self <- CLDRana::import_cld(data.frame(from = "A", to = "A", sign = "+",
                               stringsAsFactors = FALSE))
-ls1 <- cld_loops(self)
+ls1 <- CLDRana::cld_loops(self)
 stopifnot(nrow(ls1) == 1L, ls1$length == 1L, ls1$polarity == "reinforcing")
-stopifnot(nrow(cld_loops(self, min_length = 2)) == 0L)
+stopifnot(nrow(CLDRana::cld_loops(self, min_length = 2)) == 0L)
 
 ## max_length bound -----------------------------------------------------------
-l2 <- cld_loops(x, max_length = 2)
+l2 <- CLDRana::cld_loops(x, max_length = 2)
 stopifnot(nrow(l2) == 3L, all(l2$length == 2L))
-l3 <- cld_loops(x, max_length = 2, min_length = 2)
+l3 <- CLDRana::cld_loops(x, max_length = 2, min_length = 2)
 stopifnot(identical(l2, l3))
 
 ## no loops: zero-row data frame and all-zero summary -------------------------
-acyclic <- import_cld(data.frame(from = c("A", "A", "B"),
+acyclic <- CLDRana::import_cld(data.frame(from = c("A", "A", "B"),
                                  to = c("B", "C", "C"),
                                  sign = c("+", "+", "+"),
                                  stringsAsFactors = FALSE))
-l0 <- cld_loops(acyclic)
+l0 <- CLDRana::cld_loops(acyclic)
 stopifnot(nrow(l0) == 0L)
 stopifnot(identical(names(l0), names(loops)))
-s0 <- cld_loop_summary(acyclic)
+s0 <- CLDRana::cld_loop_summary(acyclic)
 stopifnot(nrow(s0) == 1L, s0$reinforcing == 0L, s0$balancing == 0L,
           s0$total == 0L, is.na(s0$length))
 
@@ -78,13 +77,13 @@ expect_error <- function(expr, pattern) {
   stopifnot(inherits(res, "error"))
   stopifnot(grepl(pattern, conditionMessage(res), fixed = TRUE))
 }
-expect_error(cld_loops("nope"), "must be a causal loop diagram")
-expect_error(cld_loop_summary("nope"),
+expect_error(CLDRana::cld_loops("nope"), "must be a causal loop diagram")
+expect_error(CLDRana::cld_loop_summary("nope"),
              "must be a cldrana object or the data frame")
-expect_error(cld_loops(x, min_length = 0), "`min_length` must be")
-expect_error(cld_loops(x, min_length = 1.5), "`min_length` must be")
-expect_error(cld_loops(x, max_length = 0), "`max_length` must be")
-expect_error(cld_loops(x, min_length = 3, max_length = 2),
+expect_error(CLDRana::cld_loops(x, min_length = 0), "`min_length` must be")
+expect_error(CLDRana::cld_loops(x, min_length = 1.5), "`min_length` must be")
+expect_error(CLDRana::cld_loops(x, max_length = 0), "`max_length` must be")
+expect_error(CLDRana::cld_loops(x, min_length = 3, max_length = 2),
              "`min_length` must not exceed")
 
 cat("test-loops.R: all tests passed\n")

@@ -1,5 +1,4 @@
 ## tests/test-import-igraph.R — import from igraph objects (igraph optional)
-library(CLDRana)
 skip <- !requireNamespace("igraph", quietly = TRUE)
 if (skip) {
   cat("test-import-igraph.R: SKIPPED (igraph not installed)\n")
@@ -13,7 +12,7 @@ if (skip) {
   }
 
   ## sign attribute ------------------------------------------------------------
-  x <- import_cld(g_add(c("+", "-")))
+  x <- CLDRana::import_cld(g_add(c("+", "-")))
   stopifnot(inherits(x, "cldrana"))
   stopifnot(identical(x$nodes, c("A", "B", "C")))
   stopifnot(identical(x$edges$from, c("A", "B")))
@@ -21,9 +20,9 @@ if (skip) {
   stopifnot(identical(x$edges$sign, c(1L, -1L)))
 
   ## weight attribute (auto falls back to it when sign is absent) ---------------
-  xw <- import_cld(g_add(c("+", "-"), attr_name = "weight"))
+  xw <- CLDRana::import_cld(g_add(c("+", "-"), attr_name = "weight"))
   stopifnot(identical(xw$edges$sign, c(1L, -1L)))
-  xw2 <- import_cld(g_add(c("+", "-"), attr_name = "weight"),
+  xw2 <- CLDRana::import_cld(g_add(c("+", "-"), attr_name = "weight"),
                     polarity = "weight")
   stopifnot(identical(xw2$edges$sign, c(1L, -1L)))
 
@@ -31,7 +30,7 @@ if (skip) {
   g_both <- g_add(c("+", "-"))
   igraph::edge_attr(g_both, "weight") <- c("+", "-")
   res <- withCallingHandlers(
-    import_cld(g_both),
+    CLDRana::import_cld(g_both),
     warning = function(w) { warn <<- conditionMessage(w); invokeRestart("muffleWarning") })
   warn <- NULL
   stopifnot(is.null(warn))
@@ -41,23 +40,23 @@ if (skip) {
   g_conf <- g_add(c("+", "-"))
   igraph::edge_attr(g_conf, "weight") <- c("-", "+")
   res <- withCallingHandlers(
-    import_cld(g_conf),
+    CLDRana::import_cld(g_conf),
     warning = function(w) { warn <<- conditionMessage(w); invokeRestart("muffleWarning") })
   stopifnot(!is.null(warn), grepl("disagree", warn))
   stopifnot(identical(res$edges$sign, c(1L, -1L)))
 
   ## polarity = "weight" forces the weight attribute ----------------------------
-  res <- import_cld(g_conf, polarity = "weight")
+  res <- CLDRana::import_cld(g_conf, polarity = "weight")
   stopifnot(identical(res$edges$sign, c(-1L, 1L)))
 
   ## numeric polarity values are accepted ---------------------------------------
-  xnum <- import_cld(g_add(c(1, -1)))
+  xnum <- CLDRana::import_cld(g_add(c(1, -1)))
   stopifnot(identical(xnum$edges$sign, c(1L, -1L)))
 
   ## unnamed vertices get index-based names -------------------------------------
   g0 <- igraph::make_graph(c(1, 2, 2, 3), directed = TRUE)
   igraph::edge_attr(g0, "sign") <- c("+", "-")
-  x0 <- import_cld(g0)
+  x0 <- CLDRana::import_cld(g0)
   stopifnot(identical(x0$nodes, c("1", "2", "3")))
 
   ## errors ---------------------------------------------------------------------
@@ -66,18 +65,18 @@ if (skip) {
     stopifnot(inherits(res, "error"))
     stopifnot(grepl(pattern, conditionMessage(res), fixed = TRUE))
   }
-  expect_error(import_cld(g_add(NULL)), "neither a 'sign' nor a 'weight'")
-  expect_error(import_cld(g_add(NULL), polarity = "sign"),
+  expect_error(CLDRana::import_cld(g_add(NULL)), "neither a 'sign' nor a 'weight'")
+  expect_error(CLDRana::import_cld(g_add(NULL), polarity = "sign"),
                "no 'sign' edge attribute")
-  expect_error(import_cld(g_add(NULL, attr_name = "weight"),
+  expect_error(CLDRana::import_cld(g_add(NULL, attr_name = "weight"),
                           polarity = "sign"),
                "no 'sign' edge attribute")
-  expect_error(import_cld(g_add(c("+", "?"))), "invalid polarity value")
+  expect_error(CLDRana::import_cld(g_add(c("+", "?"))), "invalid polarity value")
   expect_error(
-    import_cld(g_add(c("+", "-"), directed = FALSE)),
+    CLDRana::import_cld(g_add(c("+", "-"), directed = FALSE)),
     "undirected graph"
   )
-  expect_error(import_cld("not an igraph"), "no applicable method")
+  expect_error(CLDRana::import_cld("not an igraph"), "no applicable method")
 
   cat("test-import-igraph.R: all tests passed\n")
 }

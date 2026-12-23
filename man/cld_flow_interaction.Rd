@@ -32,7 +32,7 @@ edg <- data.frame(
   to = c("Births", "Population", "Deaths", "Population"),
   sign = c("+", "+", "+", "-")
 )
-cld_flow_interaction(cld_fuzzy(import_cld(edg), seed = 1))
+CLDRana::cld_flow_interaction(CLDRana::cld_fuzzy(CLDRana::import_cld(edg), seed = 1))
 }
 \references{
 Bucci Cintra, F., Zucca, C., & Kaymak, U. (2025). An analysis of

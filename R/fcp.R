@@ -76,8 +76,8 @@
 #'   to = c("Births", "Population", "Deaths", "Population"),
 #'   sign = c("+", "+", "+", "-")
 #' )
-#' f <- cld_fuzzy(import_cld(edg), seed = 1)
-#' res <- cld_fcp(f, alpha_range = seq(0, 1, 0.25), runs = 3, seed = 1)
+#' f <- CLDRana::cld_fuzzy(CLDRana::import_cld(edg), seed = 1)
+#' res <- CLDRana::cld_fcp(f, alpha_range = seq(0, 1, 0.25), runs = 3, seed = 1)
 #' res$communities
 #' @export
 cld_fcp <- function(x, algorithm = c("louvain", "girvan_newman"),

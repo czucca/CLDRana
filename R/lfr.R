@@ -44,7 +44,7 @@
 #' \emph{Physical Review E}, 78(4), 046110.
 #'
 #' @examples
-#' b <- cld_fcp_benchmark(n = 20, min_community = 4, seed = 1)
+#' b <- CLDRana::cld_fcp_benchmark(n = 20, min_community = 4, seed = 1)
 #' table(b$communities)
 #' @export
 cld_fcp_benchmark <- function(n = 50, tau1 = 3, tau2 = 1.5, mu = 0.225,

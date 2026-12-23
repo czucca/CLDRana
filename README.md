@@ -40,16 +40,18 @@ distinction from centrality measures) is documented in the methods note
 `docs/loop-participation.pdf` of the package sources.
 
 ```r
-library(CLDRana)
 edg <- data.frame(
   from = c("Population", "Births", "Population", "Deaths"),
   to   = c("Births", "Population", "Deaths", "Population"),
   sign = c("+", "+", "+", "-")
 )
-cld  <- import_cld(edg)
-cld_loops(cld)         # one row per loop: node names, length, R/B polarity
-cld_loop_summary(cld)  # counts by length x polarity
+cld  <- CLDRana::import_cld(edg)
+CLDRana::cld_loops(cld)         # one row per loop: node names, length, R/B polarity
+CLDRana::cld_loop_summary(cld)  # counts by length x polarity
 ```
+
+> Convention: CLDRana is **never attached** — all functions are called with
+> the `CLDRana::` prefix, so the package never modifies the search path.
 
 ## Component 2 — Leverage points *(participation implemented; centralities, CUG tests and triangulation next)*
 

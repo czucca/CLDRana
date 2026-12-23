@@ -63,7 +63,7 @@ edg <- data.frame(
   to = c("Births", "Population", "Deaths", "Population"),
   sign = c("+", "+", "+", "-")
 )
-import_cld(edg)
+CLDRana::import_cld(edg)
 }
 \seealso{
 The class of the return value is \code{"cldrana"}.

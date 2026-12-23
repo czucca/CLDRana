@@ -1,5 +1,4 @@
-## tests/test-leverage.R — cld_leverage()
-library(CLDRana)
+## tests/test-leverage.R — CLDRana::cld_leverage()
 
 edg <- data.frame(
   from = c("Population", "Births", "Population", "Deaths"),
@@ -7,7 +6,7 @@ edg <- data.frame(
   sign = c("+", "+", "+", "-"),
   stringsAsFactors = FALSE
 )
-lev <- cld_leverage(import_cld(edg), nsim = 200, seed = 1)
+lev <- CLDRana::cld_leverage(CLDRana::import_cld(edg), nsim = 200, seed = 1)
 
 ## structure -------------------------------------------------------------------
 stopifnot(identical(names(lev),
@@ -42,49 +41,49 @@ stopifnot(identical(lev$scores$leverage,
                     ntop >= ceiling(length(fams) / 2)))
 
 ## top argument ----------------------------------------------------------------
-lev1 <- cld_leverage(import_cld(edg), top = 1, nsim = 200, seed = 1)
+lev1 <- CLDRana::cld_leverage(CLDRana::import_cld(edg), top = 1, nsim = 200, seed = 1)
 stopifnot(is.list(lev1), nrow(lev1$scores) == 3L)
 
 ## errors ----------------------------------------------------------------------
-res <- tryCatch(cld_leverage("nope"), error = function(e) e)
+res <- tryCatch(CLDRana::cld_leverage("nope"), error = function(e) e)
 stopifnot(inherits(res, "error"))
-res <- tryCatch(cld_leverage(import_cld(edg), top = 0),
+res <- tryCatch(CLDRana::cld_leverage(CLDRana::import_cld(edg), top = 0),
                 error = function(e) e)
 stopifnot(inherits(res, "error"))
 
 ## customization 1: reuse a pre-computed CUG table (no re-simulation) ---------
-x <- import_cld(edg)
-r <- cld_cug_test(x, nsim = 200, seed = 1)
-lev_r <- cld_leverage(x, cug = r, nsim = 999, seed = 99)  # nsim/seed ignored
-lev_a <- suppressWarnings(cld_leverage(x, nsim = 200, seed = 1))
+x <- CLDRana::import_cld(edg)
+r <- CLDRana::cld_cug_test(x, nsim = 200, seed = 1)
+lev_r <- CLDRana::cld_leverage(x, cug = r, nsim = 999, seed = 99)  # nsim/seed ignored
+lev_a <- suppressWarnings(CLDRana::cld_leverage(x, nsim = 200, seed = 1))
 stopifnot(identical(lev_r$cug, r))
 stopifnot(identical(lev_r$scores, lev_a$scores))
 
 ## customization 2: manual override of the validation verdicts ----------------
 r_f <- r
 r_f$significant <- TRUE  # user decides all measures count
-lev_f <- cld_leverage(x, cug = r_f)
+lev_f <- CLDRana::cld_leverage(x, cug = r_f)
 stopifnot(all(c("degree", "betweenness", "eigenvector") %in%
                 lev_f$validated_measures))
 
 ## customization 3: hand-subset of the validation table ------------------------
 r_b <- r[r$measure == "betweenness", ]
-lev_b <- suppressWarnings(cld_leverage(x, cug = r_b))
+lev_b <- suppressWarnings(CLDRana::cld_leverage(x, cug = r_b))
 stopifnot(identical(lev_b$validated_measures,
                     if (r_b$significant) "betweenness" else character(0)))
 
 ## customization 4: centralities skipped entirely ------------------------------
-lev_p <- cld_leverage(x, measures = character(0))
+lev_p <- CLDRana::cld_leverage(x, measures = character(0))
 stopifnot(nrow(lev_p$cug) == 0L)
 stopifnot(identical(lev_p$validated_measures, character(0)))
 stopifnot(identical(lev_p$families, c("n_reinforcing", "n_balancing")))
 
 ## customization 5: battery restricted to one measure -------------------------
-lev_m <- cld_leverage(x, measures = "betweenness", nsim = 200, seed = 1)
+lev_m <- CLDRana::cld_leverage(x, measures = "betweenness", nsim = 200, seed = 1)
 stopifnot(identical(lev_m$cug$measure, "betweenness"))
 
 ## invalid cug table rejected --------------------------------------------------
-res <- tryCatch(cld_leverage(x, cug = data.frame(wrong = 1)),
+res <- tryCatch(CLDRana::cld_leverage(x, cug = data.frame(wrong = 1)),
                 error = function(e) e)
 stopifnot(inherits(res, "error"))
 

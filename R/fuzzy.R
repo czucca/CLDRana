@@ -46,7 +46,7 @@
 #'   to = c("Births", "Population", "Deaths", "Population"),
 #'   sign = c("+", "+", "+", "-")
 #' )
-#' f <- cld_fuzzy(import_cld(edg), seed = 1)
+#' f <- CLDRana::cld_fuzzy(CLDRana::import_cld(edg), seed = 1)
 #' f$weights
 #' @export
 cld_fuzzy <- function(x, damping = 0.85, walks = 40, walk_length = 20,

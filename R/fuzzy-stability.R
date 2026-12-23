@@ -42,8 +42,8 @@
 #'   to = c("Births", "Population", "Deaths", "Population"),
 #'   sign = c("+", "+", "+", "-")
 #' )
-#' f <- cld_fuzzy(import_cld(edg), seed = 1)
-#' cld_fuzzy_stability(f, runs = 50, seed = 2)$median_cv
+#' f <- CLDRana::cld_fuzzy(CLDRana::import_cld(edg), seed = 1)
+#' CLDRana::cld_fuzzy_stability(f, runs = 50, seed = 2)$median_cv
 #' @export
 cld_fuzzy_stability <- function(f, runs = 1000, seed = NULL) {
   .check_fuzzy(f)

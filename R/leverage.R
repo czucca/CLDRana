@@ -68,7 +68,7 @@
 #'   to = c("Births", "Population", "Deaths", "Population"),
 #'   sign = c("+", "+", "+", "-")
 #' )
-#' lev <- cld_leverage(import_cld(edg), nsim = 200, seed = 1)
+#' lev <- CLDRana::cld_leverage(CLDRana::import_cld(edg), nsim = 200, seed = 1)
 #' lev$scores
 #' @export
 cld_leverage <- function(x, top = 3, measures = NULL, cug = NULL,

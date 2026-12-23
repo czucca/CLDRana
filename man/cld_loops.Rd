@@ -50,7 +50,7 @@ edg <- data.frame(
   to = c("Births", "Population", "Deaths", "Population"),
   sign = c("+", "+", "+", "-")
 )
-cld_loops(import_cld(edg))
+CLDRana::cld_loops(CLDRana::import_cld(edg))
 }
 \seealso{
 \code{\link[=cld_loop_summary]{cld_loop_summary()}} for counts by length and polarity,

@@ -72,7 +72,7 @@ edg <- data.frame(
   to = c("Births", "Population", "Deaths", "Population"),
   sign = c("+", "+", "+", "-")
 )
-cld_cug_test(import_cld(edg), nsim = 200, seed = 1)
+CLDRana::cld_cug_test(CLDRana::import_cld(edg), nsim = 200, seed = 1)
 }
 \references{
 Zucca, C., et al. (2023). Outdoor nature-based play in early learning and

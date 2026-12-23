@@ -28,7 +28,7 @@ edg <- data.frame(
   to = c("Births", "Population", "Deaths", "Population"),
   sign = c("+", "+", "+", "-")
 )
-cld_loop_summary(import_cld(edg))
+CLDRana::cld_loop_summary(CLDRana::import_cld(edg))
 }
 \seealso{
 \code{\link[=cld_loops]{cld_loops()}} for the loops themselves.

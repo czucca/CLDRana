@@ -59,8 +59,8 @@ edg <- data.frame(
   to = c("Births", "Population", "Deaths", "Population"),
   sign = c("+", "+", "+", "-")
 )
-cld_centrality(import_cld(edg))
-cld_centrality(import_cld(edg), signed = TRUE, beta = -0.1)
+CLDRana::cld_centrality(CLDRana::import_cld(edg))
+CLDRana::cld_centrality(CLDRana::import_cld(edg), signed = TRUE, beta = -0.1)
 }
 \references{
 Bonacich, P. (1987). Power and centrality: A family of measures.

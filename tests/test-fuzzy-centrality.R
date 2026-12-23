@@ -1,5 +1,4 @@
-## tests/test-fuzzy-centrality.R — cld_fuzzy_centrality() with crafted weights
-library(CLDRana)
+## tests/test-fuzzy-centrality.R — CLDRana::cld_fuzzy_centrality() with crafted weights
 
 ## helper: attach hand-made weights to a diagram ------------------------------
 fcld <- function(x, W) {
@@ -10,13 +9,13 @@ fcld <- function(x, W) {
 }
 
 ## chain A -> B -> C: B routes the only A->C path ------------------------------
-chain <- import_cld(data.frame(from = c("A", "B"), to = c("B", "C"),
+chain <- CLDRana::import_cld(data.frame(from = c("A", "B"), to = c("B", "C"),
                                sign = c("+", "+"),
                                stringsAsFactors = FALSE))
 W1 <- matrix(0, 3, 3, dimnames = list(c("A", "B", "C"), c("A", "B", "C")))
 W1["A", "B"] <- 0.8
 W1["B", "C"] <- 0.2
-c1 <- cld_fuzzy_centrality(fcld(chain, W1))
+c1 <- CLDRana::cld_fuzzy_centrality(fcld(chain, W1))
 
 stopifnot(identical(c1$node, c("A", "B", "C")))
 stopifnot(identical(c1$out_strength, c(0.8, 0.2, 0)))
@@ -32,7 +31,7 @@ stopifnot(all(c1$eigenvector >= 0))
 stopifnot(all(c1$eigenvector == 0))
 
 ## weighted 3-cycle: eigenvector is defined, max-normalized --------------------
-triW <- import_cld(data.frame(from = c("A", "B", "C"),
+triW <- CLDRana::import_cld(data.frame(from = c("A", "B", "C"),
                               to = c("B", "C", "A"),
                               sign = c("+", "+", "+"),
                               stringsAsFactors = FALSE))
@@ -40,12 +39,12 @@ Wt <- matrix(0, 3, 3, dimnames = list(c("A", "B", "C"), c("A", "B", "C")))
 Wt["A", "B"] <- 0.8
 Wt["B", "C"] <- 0.2
 Wt["C", "A"] <- 0.9
-ct <- cld_fuzzy_centrality(fcld(triW, Wt))
+ct <- CLDRana::cld_fuzzy_centrality(fcld(triW, Wt))
 stopifnot(all(ct$eigenvector >= 0), max(ct$eigenvector) == 1)
 
 ## stronger direct link changes the routing ------------------------------------
 ## A->C (0.9) is now shorter than A->B->C: B loses all betweenness
-chain2 <- import_cld(data.frame(from = c("A", "B", "A"),
+chain2 <- CLDRana::import_cld(data.frame(from = c("A", "B", "A"),
                                 to = c("B", "C", "C"),
                                 sign = c("+", "+", "+"),
                                 stringsAsFactors = FALSE))
@@ -53,24 +52,24 @@ W2 <- matrix(0, 3, 3, dimnames = list(c("A", "B", "C"), c("A", "B", "C")))
 W2["A", "B"] <- 0.8
 W2["B", "C"] <- 0.2
 W2["A", "C"] <- 0.9
-c2 <- cld_fuzzy_centrality(fcld(chain2, W2))
+c2 <- CLDRana::cld_fuzzy_centrality(fcld(chain2, W2))
 stopifnot(abs(c2$betweenness[c2$node == "B"]) < 1e-9)
 
 ## ... and a weak direct link does not ----------------------------------------
 W3 <- W2
 W3["A", "C"] <- 0.1
-c3 <- cld_fuzzy_centrality(fcld(chain2, W3))
+c3 <- CLDRana::cld_fuzzy_centrality(fcld(chain2, W3))
 stopifnot(abs(c3$betweenness[c3$node == "B"] - 1) < 1e-9)
 
 ## sign-aware fallback on a single balancing loop ------------------------------
-bal <- import_cld(data.frame(from = c("A", "B"), to = c("B", "A"),
+bal <- CLDRana::import_cld(data.frame(from = c("A", "B"), to = c("B", "A"),
                              sign = c("-", "+"), stringsAsFactors = FALSE))
 Wb <- matrix(0, 2, 2, dimnames = list(c("A", "B"), c("A", "B")))
 Wb["A", "B"] <- -1
 Wb["B", "A"] <- 1
 warn <- NULL
 cb <- withCallingHandlers(
-  cld_fuzzy_centrality(fcld(bal, Wb)),
+  CLDRana::cld_fuzzy_centrality(fcld(bal, Wb)),
   warning = function(w) {
     warn <<- conditionMessage(w); invokeRestart("muffleWarning")
   })
@@ -78,7 +77,7 @@ stopifnot(!is.null(warn), grepl("did not converge", warn))
 stopifnot(all(abs(cb$eigenvector - 1) < 1e-8))
 
 ## errors ----------------------------------------------------------------------
-res <- tryCatch(cld_fuzzy_centrality(cyc <- import_cld(data.frame(
+res <- tryCatch(CLDRana::cld_fuzzy_centrality(cyc <- CLDRana::import_cld(data.frame(
   from = "A", to = "B", sign = "+", stringsAsFactors = FALSE))),
   error = function(e) e)
 stopifnot(inherits(res, "error"))

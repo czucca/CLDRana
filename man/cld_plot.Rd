@@ -56,7 +56,7 @@ edg <- data.frame(
   sign = c("+", "+", "+", "-")
 )
 \dontrun{
-cld_plot(import_cld(edg))
+CLDRana::cld_plot(CLDRana::import_cld(edg))
 }
 }
 \seealso{

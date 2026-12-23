@@ -1,5 +1,4 @@
 ## tests/test-import-edgelist.R — import from signed edge-list data frames
-library(CLDRana)
 
 ## valid import --------------------------------------------------------------
 edg <- data.frame(
@@ -8,7 +7,7 @@ edg <- data.frame(
   sign = c("+", "+", "+", "-"),
   stringsAsFactors = FALSE
 )
-x <- import_cld(edg)
+x <- CLDRana::import_cld(edg)
 stopifnot(inherits(x, "cldrana"))
 stopifnot(identical(x$nodes, c("Population", "Births", "Deaths")))
 stopifnot(identical(x$edges$sign, c(1L, 1L, 1L, -1L)))
@@ -16,18 +15,18 @@ stopifnot(identical(names(x$edges), c("from", "to", "sign")))
 
 ## sign coercions ------------------------------------------------------------
 for (s in c("+", "+1", 1)) {
-  one <- import_cld(data.frame(from = "A", to = "A", sign = s,
+  one <- CLDRana::import_cld(data.frame(from = "A", to = "A", sign = s,
                                stringsAsFactors = FALSE))
   stopifnot(identical(one$edges$sign, 1L))
 }
 for (s in c("-", "-1", -1)) {
-  one <- import_cld(data.frame(from = "A", to = "A", sign = s,
+  one <- CLDRana::import_cld(data.frame(from = "A", to = "A", sign = s,
                                stringsAsFactors = FALSE))
   stopifnot(identical(one$edges$sign, -1L))
 }
 
 ## self-loops are allowed -----------------------------------------------------
-self <- import_cld(data.frame(from = "A", to = "A", sign = "-",
+self <- CLDRana::import_cld(data.frame(from = "A", to = "A", sign = "-",
                               stringsAsFactors = FALSE))
 stopifnot(inherits(self, "cldrana"))
 
@@ -39,21 +38,21 @@ expect_error <- function(expr, pattern) {
 }
 
 ## a character vector never dispatches: R's own method-dispatch error applies
-expect_error(import_cld("not a data frame"), "no applicable method")
+expect_error(CLDRana::import_cld("not a data frame"), "no applicable method")
 expect_error(
-  import_cld(data.frame(from = "A", to = "B")),
+  CLDRana::import_cld(data.frame(from = "A", to = "B")),
   "missing required column"
 )
 expect_error(
-  import_cld(data.frame(from = NA, to = "B", sign = "+")),
+  CLDRana::import_cld(data.frame(from = NA, to = "B", sign = "+")),
   "non-missing, non-empty node names"
 )
 expect_error(
-  import_cld(data.frame(from = "A", to = "B", sign = "?")),
+  CLDRana::import_cld(data.frame(from = "A", to = "B", sign = "?")),
   "invalid polarity value"
 )
 expect_error(
-  import_cld(data.frame(from = c("A", "A"), to = c("B", "B"),
+  CLDRana::import_cld(data.frame(from = c("A", "A"), to = c("B", "B"),
                         sign = c("+", "+"))),
   "duplicated causal link"
 )

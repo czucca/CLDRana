@@ -1,5 +1,4 @@
-## tests/test-participation.R — cld_loop_participation()
-library(CLDRana)
+## tests/test-participation.R — CLDRana::cld_loop_participation()
 
 ## worked example from docs/loop-participation.pdf ----------------------------
 edg <- data.frame(
@@ -11,7 +10,7 @@ edg <- data.frame(
            "+", "+", "+", "+", "+"),
   stringsAsFactors = FALSE
 )
-p <- cld_loop_participation(import_cld(edg))
+p <- CLDRana::cld_loop_participation(CLDRana::import_cld(edg))
 
 ## one row per node, all nodes present (in edge-list order of appearance) -----
 stopifnot(identical(p$node,
@@ -35,39 +34,39 @@ stopifnot(all(abs(p$share - p$n_loops / 6) < 1e-12))
 stopifnot(abs(p$share[p$node == "A"] - 5 / 6) < 1e-12)
 
 ## incidence identity: sum of participation = sum of loop lengths --------------
-loops <- cld_loops(import_cld(edg))
+loops <- CLDRana::cld_loops(CLDRana::import_cld(edg))
 stopifnot(sum(p$n_loops) == sum(loops$length))
 
 ## share = FALSE drops the column ---------------------------------------------
-p0 <- cld_loop_participation(import_cld(edg), share = FALSE)
+p0 <- CLDRana::cld_loop_participation(CLDRana::import_cld(edg), share = FALSE)
 stopifnot(!"share" %in% names(p0))
 
 ## length bounds: counts relative to bounded enumeration -----------------------
 ## with max_length = 2: 3 loops (AB, AC, BC); B and C each in 2 of them
-p2 <- cld_loop_participation(import_cld(edg), min_length = 2, max_length = 2)
+p2 <- CLDRana::cld_loop_participation(CLDRana::import_cld(edg), min_length = 2, max_length = 2)
 stopifnot(identical(p2$n_loops[p2$node == "A"], 2L))
 stopifnot(identical(p2$n_loops[p2$node == "B"], 2L))
 stopifnot(identical(p2$n_loops[p2$node == "D"], 0L))
 stopifnot(all(abs(p2$share - p2$n_loops / 3) < 1e-12))
 
 ## self-loops are counted at min_length = 1 ------------------------------------
-self <- import_cld(data.frame(from = "A", to = "A", sign = "-",
+self <- CLDRana::import_cld(data.frame(from = "A", to = "A", sign = "-",
                               stringsAsFactors = FALSE))
-ps <- cld_loop_participation(self)
+ps <- CLDRana::cld_loop_participation(self)
 stopifnot(identical(ps$n_loops, 1L), identical(ps$n_balancing, 1L))
 
 ## support characterization: zero participation outside cyclic components ------
 stopifnot(all(p$n_loops[p$node %in% c("G", "H", "I", "J", "K", "L")] == 0L))
 
 ## no loops: all zeros, share 0 -------------------------------------------------
-pz <- cld_loop_participation(import_cld(data.frame(
+pz <- CLDRana::cld_loop_participation(CLDRana::import_cld(data.frame(
   from = "A", to = "B", sign = "+", stringsAsFactors = FALSE)))
 stopifnot(all(pz$n_loops == 0L), identical(pz$share, c(0, 0)))
 
 ## errors -----------------------------------------------------------------------
-res <- tryCatch(cld_loop_participation("nope"), error = function(e) e)
+res <- tryCatch(CLDRana::cld_loop_participation("nope"), error = function(e) e)
 stopifnot(inherits(res, "error"))
-res <- tryCatch(cld_loop_participation(import_cld(data.frame(
+res <- tryCatch(CLDRana::cld_loop_participation(CLDRana::import_cld(data.frame(
   from = "A", to = "B", sign = "+", stringsAsFactors = FALSE)),
   share = "yes"), error = function(e) e)
 stopifnot(inherits(res, "error"))

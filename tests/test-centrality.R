@@ -1,5 +1,4 @@
-## tests/test-centrality.R — cld_centrality() with hand-verified values
-library(CLDRana)
+## tests/test-centrality.R — CLDRana::cld_centrality() with hand-verified values
 
 ## worked example from docs/loop-participation.pdf ---------------------------
 edg <- data.frame(
@@ -11,7 +10,7 @@ edg <- data.frame(
            "+", "+", "+", "+", "+"),
   stringsAsFactors = FALSE
 )
-c <- cld_centrality(import_cld(edg))
+c <- CLDRana::cld_centrality(CLDRana::import_cld(edg))
 
 ## degrees (hand-verified) ----------------------------------------------------
 deg <- setNames(c$in_degree + c$out_degree, c$node)
@@ -36,19 +35,19 @@ if (requireNamespace("igraph", quietly = TRUE)) {
 }
 
 ## eigenvector: all-positive triangle gives equal centralities ----------------
-tri <- import_cld(data.frame(from = c("A", "B", "C"),
+tri <- CLDRana::import_cld(data.frame(from = c("A", "B", "C"),
                              to = c("B", "C", "A"),
                              sign = c("+", "+", "+"),
                              stringsAsFactors = FALSE))
-ct <- cld_centrality(tri)
+ct <- CLDRana::cld_centrality(tri)
 stopifnot(all(abs(ct$eigenvector - 1) < 1e-8))
 
 ## sign-aware fallback: single balancing loop -> warning, |A| used ------------
-bal <- import_cld(data.frame(from = c("A", "B"), to = c("B", "A"),
+bal <- CLDRana::import_cld(data.frame(from = c("A", "B"), to = c("B", "A"),
                              sign = c("-", "+"), stringsAsFactors = FALSE))
 warn <- NULL
 cb <- withCallingHandlers(
-  cld_centrality(bal),
+  CLDRana::cld_centrality(bal),
   warning = function(w) {
     warn <<- conditionMessage(w); invokeRestart("muffleWarning")
   })
@@ -56,18 +55,18 @@ stopifnot(!is.null(warn), grepl("did not converge", warn))
 stopifnot(all(abs(cb$eigenvector - 1) < 1e-8))  # symmetric magnitudes
 
 ## reinforcing loop does NOT trigger the fallback ------------------------------
-reinf <- import_cld(data.frame(from = c("A", "B"), to = c("B", "A"),
+reinf <- CLDRana::import_cld(data.frame(from = c("A", "B"), to = c("B", "A"),
                                sign = c("+", "+"), stringsAsFactors = FALSE))
 warn2 <- NULL
 cr <- withCallingHandlers(
-  cld_centrality(reinf),
+  CLDRana::cld_centrality(reinf),
   warning = function(w) {
     warn2 <<- conditionMessage(w); invokeRestart("muffleWarning")
   })
 stopifnot(is.null(warn2))
 
 ## errors ---------------------------------------------------------------------
-res <- tryCatch(cld_centrality("nope"), error = function(e) e)
+res <- tryCatch(CLDRana::cld_centrality("nope"), error = function(e) e)
 stopifnot(inherits(res, "error"))
 
 cat("test-centrality.R: all tests passed\n")

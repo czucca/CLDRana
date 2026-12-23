@@ -37,8 +37,8 @@ edg <- data.frame(
   to = c("Births", "Population", "Deaths", "Population"),
   sign = c("+", "+", "+", "-")
 )
-f <- cld_fuzzy(import_cld(edg), seed = 1)
-cld_fuzzy_centrality(f)
+f <- CLDRana::cld_fuzzy(CLDRana::import_cld(edg), seed = 1)
+CLDRana::cld_fuzzy_centrality(f)
 }
 \references{
 Zucca, C., Dortmans, J., Bocsárdi, A. G., & Kaymak, U. (2026). Fuzzy

@@ -64,7 +64,7 @@
 #'   to = c("Births", "Population", "Deaths", "Population"),
 #'   sign = c("+", "+", "+", "-")
 #' )
-#' cld_cug_participation(import_cld(edg), nsim = 200, seed = 1)
+#' CLDRana::cld_cug_participation(CLDRana::import_cld(edg), nsim = 200, seed = 1)
 #' @export
 cld_cug_participation <- function(x, max_length = NULL, min_length = 1,
                                   max_loops = 10000,

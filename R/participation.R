@@ -40,7 +40,7 @@
 #'   to = c("Births", "Population", "Deaths", "Population"),
 #'   sign = c("+", "+", "+", "-")
 #' )
-#' cld_loop_participation(import_cld(edg))
+#' CLDRana::cld_loop_participation(CLDRana::import_cld(edg))
 #' @export
 cld_loop_participation <- function(x, min_length = 1, max_length = NULL,
                                    share = TRUE) {
