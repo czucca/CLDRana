@@ -19,12 +19,15 @@
 #'
 #'   * `"auto"` (default): use the `sign` attribute when present; otherwise
 #'   the `weight` attribute. When both attributes exist and disagree after
-#'   coercion to +/-1, a warning is issued and `sign` is used.
+#'   coercion to +/-1, a warning is issued and `sign` is used. Matching is
+#'   case-insensitive, so an attribute named `Sign` is found automatically.
 #'   * `"sign"`: always use the `sign` edge attribute.
 #'   * `"weight"`: always use the `weight` edge attribute.
 #'
 #'   Values must be interpretable as a polarity: `+`, `-`, `+1`, `-1`, `1`
 #'   or `-1`. Ignored for data-frame input, which reads the `sign` column.
+#' @param polarity_attr Optional explicit name of the edge attribute holding
+#'   the causal polarity (e.g. `"Sign"`); overrides `polarity` when supplied.
 #' @param ... Further arguments passed to or from other methods (currently
 #'   unused).
 #'
@@ -43,14 +46,15 @@
 #' )
 #' CLDRana::import_cld(edg)
 #' @export
-import_cld <- function(x, polarity = c("auto", "sign", "weight"), ...) {
+import_cld <- function(x, polarity = c("auto", "sign", "weight"),
+                       polarity_attr = NULL, ...) {
   UseMethod("import_cld")
 }
 
 #' @rdname import_cld
 #' @export
 import_cld.data.frame <- function(x, polarity = c("auto", "sign", "weight"),
-                                  ...) {
+                                  polarity_attr = NULL, ...) {
   if (!is.data.frame(x)) {
     stop("`x` must be a data frame with columns 'from', 'to', 'sign'",
          call. = FALSE)
@@ -67,7 +71,7 @@ import_cld.data.frame <- function(x, polarity = c("auto", "sign", "weight"),
 #' @rdname import_cld
 #' @export
 import_cld.igraph <- function(x, polarity = c("auto", "sign", "weight"),
-                              ...) {
+                              polarity_attr = NULL, ...) {
   if (!requireNamespace("igraph", quietly = TRUE)) {
     stop("importing igraph objects requires the 'igraph' package",
          call. = FALSE)
@@ -79,7 +83,7 @@ import_cld.igraph <- function(x, polarity = c("auto", "sign", "weight"),
     stop("`x` is an undirected graph; CLDs are directed, so please supply ",
          "a directed graph", call. = FALSE)
   }
-  polarity <- .select_polarity_igraph(x, match.arg(polarity))
+  polarity <- .select_polarity_igraph(x, match.arg(polarity), polarity_attr)
   el <- igraph::as_edgelist(x, names = TRUE)
   vnames <- igraph::vertex_attr(x, "name")
   if (is.null(vnames)) {
@@ -94,7 +98,7 @@ import_cld.igraph <- function(x, polarity = c("auto", "sign", "weight"),
 #' @rdname import_cld
 #' @export
 import_cld.network <- function(x, polarity = c("auto", "sign", "weight"),
-                               ...) {
+                               polarity_attr = NULL, ...) {
   if (!requireNamespace("network", quietly = TRUE)) {
     stop("importing network objects requires the 'network' package",
          call. = FALSE)
@@ -106,7 +110,7 @@ import_cld.network <- function(x, polarity = c("auto", "sign", "weight"),
     stop("`x` is an undirected network; CLDs are directed, so please ",
          "supply a directed network", call. = FALSE)
   }
-  polarity <- .select_polarity_network(x, match.arg(polarity))
+  polarity <- .select_polarity_network(x, match.arg(polarity), polarity_attr)
   el <- network::as.edgelist(x)
   vnames <- network::network.vertex.names(x)
   if (nrow(el) == 0L) {
@@ -204,23 +208,52 @@ import_cld.network <- function(x, polarity = c("auto", "sign", "weight"),
 
 # Polarity selection for igraph input ---------------------------------------
 # @noRd
-.select_polarity_igraph <- function(g, polarity) {
-  sign <- igraph::edge_attr(g, "sign")
-  weight <- igraph::edge_attr(g, "weight")
-  .pick_polarity(sign, weight, polarity, what = "igraph")
+.select_polarity_igraph <- function(g, polarity, polarity_attr = NULL) {
+  names_all <- igraph::edge_attr_names(g)
+  sign <- .attr_by_name(g, names_all, polarity_attr, "sign",
+                        igraph::edge_attr)
+  weight <- .attr_by_name(g, names_all, NULL, "weight", igraph::edge_attr)
+  .pick_polarity(sign, weight, polarity, what = "igraph",
+                 polarity_attr = polarity_attr, available = names_all)
 }
 
 # Polarity selection for network input --------------------------------------
 # @noRd
-.select_polarity_network <- function(net, polarity) {
-  sign <- network::get.edge.attribute(net, "sign")
-  weight <- network::get.edge.attribute(net, "weight")
-  .pick_polarity(sign, weight, polarity, what = "network")
+.select_polarity_network <- function(net, polarity, polarity_attr = NULL) {
+  names_all <- network::list.edge.attributes(net)
+  sign <- .attr_by_name(net, names_all, polarity_attr, "sign",
+                        network::get.edge.attribute)
+  weight <- .attr_by_name(net, names_all, NULL, "weight",
+                          network::get.edge.attribute)
+  .pick_polarity(sign, weight, polarity, what = "network",
+                 polarity_attr = polarity_attr, available = names_all)
+}
+
+# Fetch an edge attribute case-insensitively; polarity_attr overrides -------
+# (the override itself is also matched case-insensitively when no exact
+# attribute name exists)
+# @noRd
+.attr_by_name <- function(x, names_all, explicit, base, getter) {
+  if (!is.null(explicit)) {
+    if (explicit %in% names_all) {
+      return(getter(x, explicit))
+    }
+    hit <- names_all[tolower(names_all) == tolower(explicit)]
+    if (length(hit) > 0L) {
+      return(getter(x, hit[1L]))
+    }
+    stop("edge attribute '", explicit, "' not found; available: ",
+         paste(names_all, collapse = ", "), call. = FALSE)
+  }
+  hit <- names_all[tolower(names_all) == base]
+  if (length(hit) > 0L) return(getter(x, hit[1L]))
+  NULL
 }
 
 # Shared polarity selection: handles sign/weight co-existence ---------------
 # @noRd
-.pick_polarity <- function(sign, weight, polarity, what) {
+.pick_polarity <- function(sign, weight, polarity, what,
+                           polarity_attr = NULL, available = character(0)) {
   if (polarity == "weight") {
     if (is.null(weight)) {
       stop(what, " object has no 'weight' edge attribute", call. = FALSE)
@@ -236,8 +269,13 @@ import_cld.network <- function(x, polarity = c("auto", "sign", "weight"),
   # polarity == "auto": prefer 'sign', fall back to 'weight'
   if (is.null(sign)) {
     if (is.null(weight)) {
-      stop(what, " object has neither a 'sign' nor a 'weight' edge ",
-           "attribute holding the causal polarity", call. = FALSE)
+      msg <- paste(what, "object has neither a 'sign' nor a 'weight' edge",
+                   "attribute holding the causal polarity")
+      if (!is.null(polarity_attr) || length(available) > 0L) {
+        msg <- paste0(msg, "; available edge attributes: ",
+                      paste(available, collapse = ", "))
+      }
+      stop(msg, call. = FALSE)
     }
     return(weight)
   }

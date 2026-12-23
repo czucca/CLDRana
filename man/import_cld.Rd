@@ -7,13 +7,33 @@
 \alias{import_cld.network}
 \title{Import a causal loop diagram into a CLDRana data object}
 \usage{
-import_cld(x, polarity = c("auto", "sign", "weight"), ...)
+import_cld(
+  x,
+  polarity = c("auto", "sign", "weight"),
+  polarity_attr = NULL,
+  ...
+)
 
-\method{import_cld}{data.frame}(x, polarity = c("auto", "sign", "weight"), ...)
+\method{import_cld}{data.frame}(
+  x,
+  polarity = c("auto", "sign", "weight"),
+  polarity_attr = NULL,
+  ...
+)
 
-\method{import_cld}{igraph}(x, polarity = c("auto", "sign", "weight"), ...)
+\method{import_cld}{igraph}(
+  x,
+  polarity = c("auto", "sign", "weight"),
+  polarity_attr = NULL,
+  ...
+)
 
-\method{import_cld}{network}(x, polarity = c("auto", "sign", "weight"), ...)
+\method{import_cld}{network}(
+  x,
+  polarity = c("auto", "sign", "weight"),
+  polarity_attr = NULL,
+  ...
+)
 }
 \arguments{
 \item{x}{The diagram to import: a data frame, an \code{igraph} object, or a
@@ -24,13 +44,17 @@ causal polarity in \code{igraph}/\code{network} input:
 \itemize{
 \item \code{"auto"} (default): use the \code{sign} attribute when present; otherwise
 the \code{weight} attribute. When both attributes exist and disagree after
-coercion to +/-1, a warning is issued and \code{sign} is used.
+coercion to +/-1, a warning is issued and \code{sign} is used. Matching is
+case-insensitive, so an attribute named \code{Sign} is found automatically.
 \item \code{"sign"}: always use the \code{sign} edge attribute.
 \item \code{"weight"}: always use the \code{weight} edge attribute.
 }
 
 Values must be interpretable as a polarity: \code{+}, \code{-}, \code{+1}, \code{-1}, \code{1}
 or \code{-1}. Ignored for data-frame input, which reads the \code{sign} column.}
+
+\item{polarity_attr}{Optional explicit name of the edge attribute holding
+the causal polarity (e.g. \code{"Sign"}); overrides \code{polarity} when supplied.}
 
 \item{...}{Further arguments passed to or from other methods (currently
 unused).}
