@@ -19,10 +19,11 @@ cld_fcp(
 
 \item{algorithm}{Community detection algorithm: \code{"louvain"} (default; the
 directed local-moving implementation of this package, run on the
-blended matrix) or \code{"girvan_newman"} (igraph's directed hierarchical
-method; the partition is the dendrogram cut maximizing directed
-modularity, with edge weights used as distances \eqn{1/F}, so stronger
-relationships are shorter).}
+blended matrix, no extra dependency) or \code{"girvan_newman"}
+(igraph's directed hierarchical method; requires the optional
+\code{igraph} package; the partition is the dendrogram cut maximizing
+directed modularity, with edge weights used as distances \eqn{1/F}, so
+stronger relationships are shorter).}
 
 \item{alpha_range}{Numeric vector of candidate mixing parameters in
 \eqn{[0, 1]}. Default \code{seq(0, 1, by = 0.1)}.}

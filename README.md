@@ -6,9 +6,9 @@ Tools in R for the analysis of **causal loop diagrams (CLDs)**, the qualitative
 models used in system dynamics. CLDRana imports CLDs from three sources —
 signed edge-list data frames, `igraph` objects, and `network` objects — into a
 common validated data object (class `cldrana`), and builds its analyses on top
-of it. The package runs on base R with a single runtime dependency
-(`igraph`, used for community detection); the `network` package is loaded
-only when importing `network` objects.
+of it. The package runs on base R with **no required dependencies**;
+`igraph` and `network` are optional (`Suggests`), loaded only when using the
+Girvan–Newman algorithm or importing `network` objects respectively.
 
 Development follows a four-component roadmap. Components 1 (loops) is
 implemented; components 2–4 are specified and under development.

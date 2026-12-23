@@ -32,10 +32,11 @@
 #'   [cld_fuzzy()]; the FCLD weights are the flow.
 #' @param algorithm Community detection algorithm: `"louvain"` (default; the
 #'   directed local-moving implementation of this package, run on the
-#'   blended matrix) or `"girvan_newman"` (igraph's directed hierarchical
-#'   method; the partition is the dendrogram cut maximizing directed
-#'   modularity, with edge weights used as distances \eqn{1/F}, so stronger
-#'   relationships are shorter).
+#'   blended matrix, no extra dependency) or `"girvan_newman"`
+#'   (igraph's directed hierarchical method; requires the optional
+#'   `igraph` package; the partition is the dendrogram cut maximizing
+#'   directed modularity, with edge weights used as distances \eqn{1/F}, so
+#'   stronger relationships are shorter).
 #' @param alpha_range Numeric vector of candidate mixing parameters in
 #'   \eqn{[0, 1]}. Default `seq(0, 1, by = 0.1)`.
 #' @param runs Number of executions per (diagram, alpha) pair, averaged for
@@ -122,6 +123,10 @@ cld_fcp <- function(x, algorithm = c("louvain", "girvan_newman"),
     if (algorithm == "louvain") {
       mem <- .louvain_directed(F)
     } else {
+      if (!requireNamespace("igraph", quietly = TRUE)) {
+        stop("algorithm 'girvan_newman' requires the 'igraph' package ",
+             "(install it, or use algorithm = 'louvain')", call. = FALSE)
+      }
       g <- igraph::graph_from_adjacency_matrix(F, mode = "directed",
                                                weighted = TRUE,
                                                diag = TRUE)

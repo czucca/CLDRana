@@ -10,15 +10,14 @@ Description: Construction, validation and analysis of causal loop diagrams
     data object. Provides feedback loop enumeration and counting, loop
     participation measures, leverage point analysis with conditional uniform
     graph validation, and Fuzzy Causal Loop Diagrams whose edge weights are
-    learned from the diagram structure. Implemented in base R with igraph as
-    its single runtime dependency (community detection).
+    learned from the diagram structure. Implemented in base R with no
+    required dependencies; 'igraph' and 'network' are optional.
 License: MIT + file LICENSE
 URL: https://github.com/czucca/CLDRana
 BugReports: https://github.com/czucca/CLDRana/issues
 Encoding: UTF-8
-Imports:
-    igraph
 Suggests:
+    igraph,
     network
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 8.0.0
