@@ -35,6 +35,13 @@ if (!requireNamespace("ggraph", quietly = TRUE) ||
   stopifnot(identical(d1[order(d1$group), c("x", "y")],
                       d7[order(d7$group), c("x", "y")]))
 
+  ## the plots must also survive a real draw (grob conversion) ----------------
+  tmp <- tempfile(fileext = ".png")
+  on.exit(unlink(tmp), add = TRUE)
+  ggplot2::ggsave(tmp, p1, width = 6, height = 5, dpi = 60)
+  ggplot2::ggsave(tmp, p4, width = 6, height = 5, dpi = 60)
+  stopifnot(file.size(tmp) > 0)
+
   ## errors --------------------------------------------------------------------
   expect_error <- function(expr, pattern) {
     res <- tryCatch(expr, error = function(e) e)

@@ -90,7 +90,7 @@ cld_plot <- function(x, layout = c("spring", "circular"), coords = NULL,
       label_size = 3,
       arrow = ggplot2::arrow(angle = 25, length = ggplot2::unit(2.5, "mm"),
                              type = "closed"),
-      end_cap = ggplot2::unit(3.5, "mm")
+      end_cap = ggraph::circle(3.5, "mm")
     ) +
     ggplot2::scale_colour_identity(guide = "none") +
     ggraph::geom_node_label(
@@ -256,7 +256,7 @@ cld_plot_loops <- function(x, loops = NULL, include_rest = TRUE,
       label_size = 3,
       arrow = ggplot2::arrow(angle = 25, length = ggplot2::unit(2.5, "mm"),
                              type = "closed"),
-      end_cap = ggplot2::unit(3.5, "mm")
+      end_cap = ggraph::circle(3.5, "mm")
     ) +
     ggplot2::scale_colour_identity(guide = "none") +
     ggraph::geom_node_label(
