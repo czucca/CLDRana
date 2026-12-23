@@ -4,16 +4,25 @@
 \alias{cld_centrality}
 \title{Node-level centrality measures of a causal loop diagram}
 \usage{
-cld_centrality(x)
+cld_centrality(x, signed = FALSE, beta = NULL)
 }
 \arguments{
 \item{x}{A causal loop diagram of class \code{cldrana}, created with
 \code{\link[=import_cld]{import_cld()}}.}
+
+\item{signed}{Logical; if \code{TRUE}, the signed-network measures described
+above are added to the output. Default \code{FALSE}.}
+
+\item{beta}{Optional attenuation parameter for the Bonacich power
+centrality (typically negative in signed networks). Requires
+\code{signed = TRUE}; if \code{NULL} (default) the Bonacich column is not computed.}
 }
 \value{
 A data frame with one row per variable and columns \code{node},
 \code{in_degree}, \code{out_degree}, \code{total_degree}, \code{betweenness}, and
-\code{eigenvector}.
+\code{eigenvector}; plus \code{n_positive}, \code{n_negative},
+\code{betweenness_positive} (always with \code{signed = TRUE}) and \code{bonacich}
+(when \code{beta} is supplied).
 }
 \description{
 \code{cld_centrality()} computes standard node-level centrality measures on the
@@ -24,6 +33,17 @@ validated with \code{\link[=cld_cug_test]{cld_cug_test()}} before being used to 
 factors (Zucca et al. 2023).
 }
 \details{
+With \code{signed = TRUE}, signed-network measures are added (Everett &
+Borgatti 2014; Bonacich 1987): the counts of incident positive and negative
+links (\code{n_positive}, \code{n_negative}), betweenness computed on the positive
+subnetwork only (negative links cannot be traversed by causal paths,
+\code{betweenness_positive}), and optionally the Bonacich power centrality on
+the signed adjacency when \code{beta} is supplied. Bonacich centrality solves
+\eqn{x = \alpha (I - \beta A)^{-1} A 1} on the signed matrix and is
+rescaled so the maximum absolute value equals 1; negative \code{beta} values
+downweight ties to well-connected variables, the convention for negative
+tie contexts.
+
 Eigenvector centrality is computed by power iteration on the \emph{signed}
 adjacency. When the sign structure prevents convergence (e.g. a diagram
 whose dominant feedback is a single balancing loop, whose adjacency has a
@@ -40,6 +60,13 @@ edg <- data.frame(
   sign = c("+", "+", "+", "-")
 )
 cld_centrality(import_cld(edg))
+cld_centrality(import_cld(edg), signed = TRUE, beta = -0.1)
+}
+\references{
+Bonacich, P. (1987). Power and centrality: A family of measures.
+\emph{American Journal of Sociology}, 92(5), 1170-1182.
+Everett, M. G., & Borgatti, S. P. (2014). Networks containing negative
+ties. \emph{Social Networks}, 38, 147-155.
 }
 \seealso{
 \code{\link[=cld_cug_test]{cld_cug_test()}} to validate the measures,

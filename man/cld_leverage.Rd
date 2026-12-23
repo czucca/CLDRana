@@ -7,8 +7,10 @@
 cld_leverage(
   x,
   top = 3,
-  measures = c("degree", "betweenness", "eigenvector"),
+  measures = NULL,
   cug = NULL,
+  signed = FALSE,
+  beta = NULL,
   alpha = 0.05,
   nsim = 1000,
   seed = NULL
@@ -21,10 +23,13 @@ cld_leverage(
 \item{top}{Number of top-ranked variables per evidence family that count as
 "high". Default \code{3}.}
 
-\item{measures}{Centrality measures to validate and use, a subset of
-\code{"degree"}, \code{"betweenness"}, \code{"eigenvector"} (default: all three). Use
-\code{NULL} to skip centrality evidence entirely and triangulate on loop
-participation alone.}
+\item{measures}{Centrality measures to validate and use. Default \code{NULL},
+meaning the full battery of candidates: \code{"degree"}, \code{"betweenness"},
+\code{"eigenvector"}, and — when \code{signed = TRUE} — the signed-network
+measures \code{"n_positive"}, \code{"n_negative"}, \code{"betweenness_positive"} (and
+\code{"bonacich"} when \code{beta} is supplied). Pass a subset to restrict the
+battery, or \code{NULL}-length zero \code{character(0)} to skip centrality
+evidence entirely and triangulate on loop participation alone.}
 
 \item{cug}{Optional pre-computed validation table, as returned by
 \code{\link[=cld_cug_test]{cld_cug_test()}}. When supplied, no simulation is re-run and the table is
@@ -32,6 +37,13 @@ used as-is, so the user takes control of the validation outcome (e.g.,
 inspecting \code{cld_cug_test()} results first, then subsetting or editing the
 \code{significant} column to include or exclude measures by hand). Must
 contain the columns \code{measure} and \code{significant}.}
+
+\item{signed}{Logical; if \code{TRUE}, the signed-network centrality measures
+(Everett & Borgatti 2014; Bonacich 1987) join the candidate battery.
+Default \code{FALSE}.}
+
+\item{beta}{Attenuation parameter for the Bonacich power centrality;
+required when \code{"bonacich"} is among the validated measures.}
 
 \item{alpha}{Significance threshold passed to \code{\link[=cld_cug_test]{cld_cug_test()}} (ignored if
 \code{cug} is supplied).}

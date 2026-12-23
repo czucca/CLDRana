@@ -15,10 +15,18 @@
 #'   [import_cld()].
 #' @param top Number of top-ranked variables per evidence family that count as
 #'   "high". Default `3`.
-#' @param measures Centrality measures to validate and use, a subset of
-#'   `"degree"`, `"betweenness"`, `"eigenvector"` (default: all three). Use
-#'   `NULL` to skip centrality evidence entirely and triangulate on loop
-#'   participation alone.
+#' @param measures Centrality measures to validate and use. Default `NULL`,
+#'   meaning the full battery of candidates: `"degree"`, `"betweenness"`,
+#'   `"eigenvector"`, and — when `signed = TRUE` — the signed-network
+#'   measures `"n_positive"`, `"n_negative"`, `"betweenness_positive"` (and
+#'   `"bonacich"` when `beta` is supplied). Pass a subset to restrict the
+#'   battery, or `character(0)` to skip centrality evidence entirely and
+#'   triangulate on loop participation alone.
+#' @param signed Logical; if `TRUE`, the signed-network centrality measures
+#'   (Everett & Borgatti 2014; Bonacich 1987) join the candidate battery.
+#'   Default `FALSE`.
+#' @param beta Attenuation parameter for the Bonacich power centrality;
+#'   required when `"bonacich"` is among the validated measures.
 #' @param cug Optional pre-computed validation table, as returned by
 #'   [cld_cug_test()]. When supplied, no simulation is re-run and the table is
 #'   used as-is, so the user takes control of the validation outcome (e.g.,
@@ -63,22 +71,42 @@
 #' lev <- cld_leverage(import_cld(edg), nsim = 200, seed = 1)
 #' lev$scores
 #' @export
-cld_leverage <- function(x, top = 3,
-                         measures = c("degree", "betweenness", "eigenvector"),
-                         cug = NULL, alpha = 0.05, nsim = 1000, seed = NULL) {
+cld_leverage <- function(x, top = 3, measures = NULL, cug = NULL,
+                         signed = FALSE, beta = NULL, alpha = 0.05,
+                         nsim = 1000, seed = NULL) {
   .check_cld(x)
   if (!is.numeric(top) || length(top) != 1L || is.na(top) ||
       top < 1 || top != floor(top)) {
     stop("`top` must be a single integer >= 1", call. = FALSE)
   }
+  if (!is.logical(signed) || length(signed) != 1L || is.na(signed)) {
+    stop("`signed` must be TRUE or FALSE", call. = FALSE)
+  }
+  if (!is.null(beta)) {
+    if (!is.numeric(beta) || length(beta) != 1L || is.na(beta)) {
+      stop("`beta` must be NULL or a single number", call. = FALSE)
+    }
+  }
   top <- as.integer(top)
 
-  cent <- cld_centrality(x)
+  battery <- c("degree", "betweenness", "eigenvector")
+  if (signed) {
+    battery <- c(battery, "n_positive", "n_negative",
+                 "betweenness_positive")
+    if (!is.null(beta)) battery <- c(battery, "bonacich")
+  }
+
+  cent <- cld_centrality(x, signed = signed, beta = beta)
+  if (is.null(measures)) measures <- battery
   if (is.null(cug)) {
     if (length(measures) > 0L) {
-      measures <- match.arg(measures, several.ok = TRUE)
+      measures <- match.arg(measures, battery, several.ok = TRUE)
+      if ("bonacich" %in% measures && is.null(beta)) {
+        stop("`beta` must be supplied when 'bonacich' is validated",
+             call. = FALSE)
+      }
       cug <- cld_cug_test(x, measures = measures, nsim = nsim,
-                          alpha = alpha, seed = seed)
+                          alpha = alpha, beta = beta, seed = seed)
     } else {
       cug <- data.frame(measure = character(0), p_value = numeric(0),
                         significant = logical(0))
@@ -89,17 +117,21 @@ cld_leverage <- function(x, top = 3,
       stop("`cug` must be the data frame returned by cld_cug_test() ",
            "(with columns 'measure' and 'significant')", call. = FALSE)
     }
+    if (any(!cug$measure %in% battery)) {
+      stop("`cug` contains measures outside the candidate battery; ",
+           "check `signed` and `beta`", call. = FALSE)
+    }
   }
   validated <- cug$measure[cug$significant]
 
   col_for <- c(degree = "total_degree", betweenness = "betweenness",
-               eigenvector = "eigenvector")
+               eigenvector = "eigenvector", n_positive = "n_positive",
+               n_negative = "n_negative",
+               betweenness_positive = "betweenness_positive",
+               bonacich = "bonacich")
   part <- cld_loop_participation(x, share = FALSE)
   families <- list()
   for (mv in validated) {
-    if (!mv %in% names(col_for)) {
-      stop("unknown centrality measure in `cug`: ", mv, call. = FALSE)
-    }
     families[[mv]] <- cent[[col_for[[mv]]]]
   }
   families[["n_reinforcing"]] <- part$n_reinforcing

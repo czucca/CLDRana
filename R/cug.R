@@ -17,18 +17,31 @@
 #'
 #' @param x A causal loop diagram of class `cldrana`, created with
 #'   [import_cld()].
-#' @param measures Character vector of measures to validate: any of
-#'   `"degree"`, `"betweenness"`, `"eigenvector"`.
+#' @param measures Character vector of measures to validate, any of
+#'   `"degree"`, `"betweenness"`, `"eigenvector"` and the signed-network
+#'   measures `"n_positive"`, `"n_negative"`, `"betweenness_positive"`,
+#'   `"bonacich"`.
 #' @param nsim Number of random graphs to simulate. Default `1000`.
 #' @param statistic One-number summary of a centrality vector: `"max"`
 #'   (default), `"mean"`, or `"sd"`.
 #' @param alpha Significance threshold for the two-sided Monte-Carlo p-value.
+#' @param beta Attenuation parameter for the Bonacich power centrality;
+#'   required when `"bonacich"` is among `measures`.
 #' @param seed Optional integer seed for reproducibility.
 #'
 #' @return A data frame with one row per measure and columns `measure`,
 #'   `observed` (the statistic on the diagram), `null_mean`, `null_sd`,
 #'   `p_value` (two-sided Monte-Carlo p-value), and `significant`
 #'   (`p_value <= alpha`).
+#'
+#' @details
+#' Random null graphs have the same number of nodes and links as the diagram
+#' and no self-loops. When signed measures are validated, the null graphs are
+#' also signed, with positive/negative signs sampled in the same proportion
+#' as observed in the diagram; unsigned measures are computed on the
+#' binarized structure of the same null graphs, as before. For `eigenvector`,
+#' both the observed and the simulated statistic are computed on link
+#' magnitudes (`abs(A)`), since the comparison concerns structure.
 #'
 #' @seealso [cld_centrality()] for the measures themselves,
 #'   [cld_leverage()] which consumes the validation results.
@@ -50,16 +63,29 @@
 cld_cug_test <- function(x, measures = c("degree", "betweenness",
                                          "eigenvector"),
                          nsim = 1000, statistic = c("max", "mean", "sd"),
-                         alpha = 0.05, seed = NULL) {
+                         alpha = 0.05, beta = NULL, seed = NULL) {
   .check_cld(x)
   statistic <- match.arg(statistic)
-  measures <- match.arg(measures, several.ok = TRUE)
+  all_measures <- c("degree", "betweenness", "eigenvector", "n_positive",
+                    "n_negative", "betweenness_positive", "bonacich")
+  measures <- match.arg(measures, all_measures, several.ok = TRUE)
   if (!is.numeric(nsim) || length(nsim) != 1L || is.na(nsim) ||
       nsim < 1 || nsim != floor(nsim)) {
     stop("`nsim` must be a single integer >= 1", call. = FALSE)
   }
   if (!is.numeric(alpha) || length(alpha) != 1L || alpha < 0 || alpha > 1) {
     stop("`alpha` must be a number between 0 and 1", call. = FALSE)
+  }
+  if ("bonacich" %in% measures) {
+    if (is.null(beta)) {
+      stop("`beta` must be supplied when 'bonacich' is validated",
+           call. = FALSE)
+    }
+  }
+  if (!is.null(beta)) {
+    if (!is.numeric(beta) || length(beta) != 1L || is.na(beta)) {
+      stop("`beta` must be NULL or a single number", call. = FALSE)
+    }
   }
   nsim <- as.integer(nsim)
   if (!is.null(seed)) {
@@ -78,17 +104,19 @@ cld_cug_test <- function(x, measures = c("degree", "betweenness",
   }
 
   observed <- vapply(measures, function(mv) {
-    .cug_statistic(.centrality_vector_abs(A, mv), statistic)
+    .cug_statistic(.centrality_vector_cug(A, mv, beta), statistic)
   }, numeric(1))
 
   total_pairs <- n * (n - 1L)
   null <- matrix(0, nsim, length(measures),
                  dimnames = list(NULL, measures))
+  p_pos <- sum(A > 0) / m
   for (i in seq_len(nsim)) {
-    Asim <- .random_digraph(n, m)
+    Asim <- .random_digraph(n, m, p_pos)
     for (j in seq_along(measures)) {
-      null[i, j] <- .cug_statistic(.centrality_vector_abs(Asim,
-                                                          measures[j]),
+      null[i, j] <- .cug_statistic(.centrality_vector_cug(Asim,
+                                                          measures[j],
+                                                          beta),
                                    statistic)
     }
   }
@@ -121,25 +149,31 @@ cld_cug_test <- function(x, measures = c("degree", "betweenness",
   )
 }
 
-# Centrality vector on the magnitude structure of a (signed or binary)
-# adjacency matrix, used for CUG comparisons.
+# Centrality vector of a (possibly signed) adjacency matrix, for CUG
+# comparisons. Unsigned measures use the binarized structure; signed measures
+# use the sign information.
 # @noRd
-.centrality_vector_abs <- function(A, measure) {
-  Am <- abs(A)
-  G <- Am != 0
+.centrality_vector_cug <- function(A, measure, beta) {
+  G <- A != 0
   switch(measure,
     degree = as.numeric(rowSums(G) + colSums(G)),
     betweenness = .betweenness_centrality(G),
     eigenvector = {
+      Am <- abs(A)
       v <- .power_iteration(t(Am))
       if (max(abs(v$x)) > 0) v$x / max(abs(v$x)) else v$x
-    }
+    },
+    n_positive = as.numeric(rowSums(A > 0) + colSums(A > 0)),
+    n_negative = as.numeric(rowSums(A < 0) + colSums(A < 0)),
+    betweenness_positive = .betweenness_centrality(A > 0),
+    bonacich = .bonacich_centrality(A, beta)
   )
 }
 
-# Random directed graph with n nodes, m distinct links, no self-loops --------
+# Random directed graph with n nodes, m distinct links, no self-loops.
+# Entries carry signs: +1 with probability p_pos, -1 otherwise.
 # @noRd
-.random_digraph <- function(n, m) {
+.random_digraph <- function(n, m, p_pos = 0.5) {
   total_pairs <- n * (n - 1L)
   if (m > total_pairs) {
     stop("more links than possible ordered pairs", call. = FALSE)
@@ -151,5 +185,11 @@ cld_cug_test <- function(x, measures = c("degree", "betweenness",
   c_pos <- c_pos + (c_pos >= r)  # skip the diagonal
   A <- matrix(0, n, n)
   A[cbind(r, c_pos)] <- 1
+  if (p_pos > 0) {
+    signs <- sample(c(1, -1), m, replace = TRUE, prob = c(p_pos, 1 - p_pos))
+  } else {
+    signs <- rep(-1, m)
+  }
+  A[cbind(r, c_pos)] <- signs
   A
 }

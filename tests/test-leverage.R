@@ -74,7 +74,7 @@ stopifnot(identical(lev_b$validated_measures,
                     if (r_b$significant) "betweenness" else character(0)))
 
 ## customization 4: centralities skipped entirely ------------------------------
-lev_p <- cld_leverage(x, measures = NULL)
+lev_p <- cld_leverage(x, measures = character(0))
 stopifnot(nrow(lev_p$cug) == 0L)
 stopifnot(identical(lev_p$validated_measures, character(0)))
 stopifnot(identical(lev_p$families, c("n_reinforcing", "n_balancing")))

@@ -10,6 +10,7 @@ cld_cug_test(
   nsim = 1000,
   statistic = c("max", "mean", "sd"),
   alpha = 0.05,
+  beta = NULL,
   seed = NULL
 )
 }
@@ -17,8 +18,10 @@ cld_cug_test(
 \item{x}{A causal loop diagram of class \code{cldrana}, created with
 \code{\link[=import_cld]{import_cld()}}.}
 
-\item{measures}{Character vector of measures to validate: any of
-\code{"degree"}, \code{"betweenness"}, \code{"eigenvector"}.}
+\item{measures}{Character vector of measures to validate, any of
+\code{"degree"}, \code{"betweenness"}, \code{"eigenvector"} and the signed-network
+measures \code{"n_positive"}, \code{"n_negative"}, \code{"betweenness_positive"},
+\code{"bonacich"}.}
 
 \item{nsim}{Number of random graphs to simulate. Default \code{1000}.}
 
@@ -26,6 +29,9 @@ cld_cug_test(
 (default), \code{"mean"}, or \code{"sd"}.}
 
 \item{alpha}{Significance threshold for the two-sided Monte-Carlo p-value.}
+
+\item{beta}{Attenuation parameter for the Bonacich power centrality;
+required when \code{"bonacich"} is among \code{measures}.}
 
 \item{seed}{Optional integer seed for reproducibility.}
 }
@@ -51,6 +57,14 @@ The statistic is a one-number summary of a centrality vector; \code{"max"} (the
 default) captures concentration of importance in one variable. For
 \code{eigenvector}, both the observed and the simulated statistic are computed
 on link magnitudes (\code{abs(A)}), since the comparison concerns structure.
+
+Random null graphs have the same number of nodes and links as the diagram
+and no self-loops. When signed measures are validated, the null graphs are
+also signed, with positive/negative signs sampled in the same proportion
+as observed in the diagram; unsigned measures are computed on the
+binarized structure of the same null graphs, as before. For \code{eigenvector},
+both the observed and the simulated statistic are computed on link
+magnitudes (\code{abs(A)}), since the comparison concerns structure.
 }
 \examples{
 edg <- data.frame(
