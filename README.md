@@ -119,11 +119,47 @@ devtools::install_github("czucca/CLDRana")
 
 ## References
 
+### Package methodology
+
 - Zucca, C., et al. (2023). Outdoor nature-based play in early learning and
   childcare centres: Identifying the determinants of implementation using
   causal loop diagrams and social network analysis. *Health & Place*, 79,
-  102955.
-- Johnson, D. B. (1975). Finding all the elementary circuits of a directed
-  graph. *SIAM Journal on Computing*, 4(1), 77–84.
+  102955. — the leverage-point methodology (CUG validation + triangulation)
+- Zucca, C., Dortmans, J., Bocsárdi, A. G., & Kaymak, U. (2026). Fuzzy causal
+  loop diagrams: Structure-informed diagrams enabling qualitative information
+  for computational analysis of systems. *IPMU 2026*, CCIS 3021, 281–294. —
+  the FCLD construction and its validation
+- Bucci Cintra, F., Zucca, C., & Kaymak, U. (2025). An analysis of
+  customizable fuzzy flow capacity pre-processing for community detection.
+  *IEEE FUZZ 2025*. — the FCP layer (planned component)
 - Park, K., et al. (2026). The role of feedback loops in dynamical symptom
-  networks. *Scientific Reports*, 16, 11273.
+  networks. *Scientific Reports*, 16, 11273. — node-level loop participation
+  in application
+
+### Algorithms used
+
+- **Loop enumeration** — Johnson, D. B. (1975). Finding all the elementary
+  circuits of a directed graph. *SIAM Journal on Computing*, 4(1), 77–84.
+- **Centrality measures** — Freeman, L. C. (1977). A set of measures of
+  centrality based on betweenness. *Sociometry*, 40(1), 35–41; Freeman, L. C.
+  (1978). Centrality in social networks conceptual clarification. *Social
+  Networks*, 1(3), 215–239; Bonacich, P. (1987). Power and centrality: A
+  family of measures. *American Journal of Sociology*, 92(5), 1170–1182
+  (eigenvector centrality).
+- **Betweenness computation** — Brandes, U. (2001). A faster algorithm for
+  betweenness centrality. *Journal of Mathematical Sociology*, 25(2), 163–177
+  (shortest-path counting, which our directed implementation follows).
+- **Weighted shortest paths** — Dijkstra, E. W. (1959). A note on two problems
+  in connexion with graphs. *Numerische Mathematik*, 1(1), 269–271.
+- **Random walks and transition matrices (FCLD)** — Masuda, N., Porter, M.
+  A., & Lambiotte, R. (2017). Random walks and diffusion on networks.
+  *Physics Reports*, 716–717, 1–58; Page, L., Brin, S., Motwani, R., &
+  Winograd, T. (1999). The PageRank citation ranking: Bringing order to the
+  web. Technical Report, Stanford InfoLab; Langville, A. N., & Meyer, C. D.
+  (2005). Deeper inside PageRank. *Internet Mathematics*, 1(3), 335–380.
+- **Fuzzy cognitive maps (weight interpretation)** — Kosko, B. (1986). Fuzzy
+  cognitive maps. *International Journal of Man-Machine Studies*, 24(1),
+  65–75.
+- **Conditional uniform graph tests** — Butts, C. T. (2008). Social network
+  analysis: A methodological introduction. *Asian Journal of Social
+  Psychology*, 11(1), 13–41.
