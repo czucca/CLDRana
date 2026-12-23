@@ -18,9 +18,7 @@ BugReports: https://github.com/czucca/CLDRana/issues
 Encoding: UTF-8
 Imports:
     igraph
-Roxygen: list(markdown = TRUE)
 Suggests:
-    igraph,
     network
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 8.0.0
