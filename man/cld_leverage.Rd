@@ -4,7 +4,15 @@
 \alias{cld_leverage}
 \title{Identify leverage factors by triangulating validated evidence}
 \usage{
-cld_leverage(x, top = 3, alpha = 0.05, nsim = 1000, seed = NULL)
+cld_leverage(
+  x,
+  top = 3,
+  measures = c("degree", "betweenness", "eigenvector"),
+  cug = NULL,
+  alpha = 0.05,
+  nsim = 1000,
+  seed = NULL
+)
 }
 \arguments{
 \item{x}{A causal loop diagram of class \code{cldrana}, created with
@@ -13,11 +21,26 @@ cld_leverage(x, top = 3, alpha = 0.05, nsim = 1000, seed = NULL)
 \item{top}{Number of top-ranked variables per evidence family that count as
 "high". Default \code{3}.}
 
-\item{alpha}{Significance threshold passed to \code{\link[=cld_cug_test]{cld_cug_test()}}.}
+\item{measures}{Centrality measures to validate and use, a subset of
+\code{"degree"}, \code{"betweenness"}, \code{"eigenvector"} (default: all three). Use
+\code{NULL} to skip centrality evidence entirely and triangulate on loop
+participation alone.}
 
-\item{nsim}{Number of simulations passed to \code{\link[=cld_cug_test]{cld_cug_test()}}.}
+\item{cug}{Optional pre-computed validation table, as returned by
+\code{\link[=cld_cug_test]{cld_cug_test()}}. When supplied, no simulation is re-run and the table is
+used as-is, so the user takes control of the validation outcome (e.g.,
+inspecting \code{cld_cug_test()} results first, then subsetting or editing the
+\code{significant} column to include or exclude measures by hand). Must
+contain the columns \code{measure} and \code{significant}.}
 
-\item{seed}{Optional integer seed passed to \code{\link[=cld_cug_test]{cld_cug_test()}}.}
+\item{alpha}{Significance threshold passed to \code{\link[=cld_cug_test]{cld_cug_test()}} (ignored if
+\code{cug} is supplied).}
+
+\item{nsim}{Number of simulations passed to \code{\link[=cld_cug_test]{cld_cug_test()}} (ignored if
+\code{cug} is supplied).}
+
+\item{seed}{Optional integer seed passed to \code{\link[=cld_cug_test]{cld_cug_test()}} (ignored if
+\code{cug} is supplied).}
 }
 \value{
 A list with components:

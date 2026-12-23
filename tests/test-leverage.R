@@ -52,4 +52,40 @@ res <- tryCatch(cld_leverage(import_cld(edg), top = 0),
                 error = function(e) e)
 stopifnot(inherits(res, "error"))
 
+## customization 1: reuse a pre-computed CUG table (no re-simulation) ---------
+x <- import_cld(edg)
+r <- cld_cug_test(x, nsim = 200, seed = 1)
+lev_r <- cld_leverage(x, cug = r, nsim = 999, seed = 99)  # nsim/seed ignored
+lev_a <- suppressWarnings(cld_leverage(x, nsim = 200, seed = 1))
+stopifnot(identical(lev_r$cug, r))
+stopifnot(identical(lev_r$scores, lev_a$scores))
+
+## customization 2: manual override of the validation verdicts ----------------
+r_f <- r
+r_f$significant <- TRUE  # user decides all measures count
+lev_f <- cld_leverage(x, cug = r_f)
+stopifnot(all(c("degree", "betweenness", "eigenvector") %in%
+                lev_f$validated_measures))
+
+## customization 3: hand-subset of the validation table ------------------------
+r_b <- r[r$measure == "betweenness", ]
+lev_b <- suppressWarnings(cld_leverage(x, cug = r_b))
+stopifnot(identical(lev_b$validated_measures,
+                    if (r_b$significant) "betweenness" else character(0)))
+
+## customization 4: centralities skipped entirely ------------------------------
+lev_p <- cld_leverage(x, measures = NULL)
+stopifnot(nrow(lev_p$cug) == 0L)
+stopifnot(identical(lev_p$validated_measures, character(0)))
+stopifnot(identical(lev_p$families, c("n_reinforcing", "n_balancing")))
+
+## customization 5: battery restricted to one measure -------------------------
+lev_m <- cld_leverage(x, measures = "betweenness", nsim = 200, seed = 1)
+stopifnot(identical(lev_m$cug$measure, "betweenness"))
+
+## invalid cug table rejected --------------------------------------------------
+res <- tryCatch(cld_leverage(x, cug = data.frame(wrong = 1)),
+                error = function(e) e)
+stopifnot(inherits(res, "error"))
+
 cat("test-leverage.R: all tests passed\n")

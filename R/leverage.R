@@ -15,9 +15,22 @@
 #'   [import_cld()].
 #' @param top Number of top-ranked variables per evidence family that count as
 #'   "high". Default `3`.
-#' @param alpha Significance threshold passed to [cld_cug_test()].
-#' @param nsim Number of simulations passed to [cld_cug_test()].
-#' @param seed Optional integer seed passed to [cld_cug_test()].
+#' @param measures Centrality measures to validate and use, a subset of
+#'   `"degree"`, `"betweenness"`, `"eigenvector"` (default: all three). Use
+#'   `NULL` to skip centrality evidence entirely and triangulate on loop
+#'   participation alone.
+#' @param cug Optional pre-computed validation table, as returned by
+#'   [cld_cug_test()]. When supplied, no simulation is re-run and the table is
+#'   used as-is, so the user takes control of the validation outcome (e.g.,
+#'   inspecting `cld_cug_test()` results first, then subsetting or editing the
+#'   `significant` column to include or exclude measures by hand). Must
+#'   contain the columns `measure` and `significant`.
+#' @param alpha Significance threshold passed to [cld_cug_test()] (ignored if
+#'   `cug` is supplied).
+#' @param nsim Number of simulations passed to [cld_cug_test()] (ignored if
+#'   `cug` is supplied).
+#' @param seed Optional integer seed passed to [cld_cug_test()] (ignored if
+#'   `cug` is supplied).
 #'
 #' @return A list with components:
 #'
@@ -50,7 +63,9 @@
 #' lev <- cld_leverage(import_cld(edg), nsim = 200, seed = 1)
 #' lev$scores
 #' @export
-cld_leverage <- function(x, top = 3, alpha = 0.05, nsim = 1000, seed = NULL) {
+cld_leverage <- function(x, top = 3,
+                         measures = c("degree", "betweenness", "eigenvector"),
+                         cug = NULL, alpha = 0.05, nsim = 1000, seed = NULL) {
   .check_cld(x)
   if (!is.numeric(top) || length(top) != 1L || is.na(top) ||
       top < 1 || top != floor(top)) {
@@ -59,7 +74,22 @@ cld_leverage <- function(x, top = 3, alpha = 0.05, nsim = 1000, seed = NULL) {
   top <- as.integer(top)
 
   cent <- cld_centrality(x)
-  cug <- cld_cug_test(x, nsim = nsim, alpha = alpha, seed = seed)
+  if (is.null(cug)) {
+    if (length(measures) > 0L) {
+      measures <- match.arg(measures, several.ok = TRUE)
+      cug <- cld_cug_test(x, measures = measures, nsim = nsim,
+                          alpha = alpha, seed = seed)
+    } else {
+      cug <- data.frame(measure = character(0), p_value = numeric(0),
+                        significant = logical(0))
+    }
+  } else {
+    if (!is.data.frame(cug) ||
+        !all(c("measure", "significant") %in% names(cug))) {
+      stop("`cug` must be the data frame returned by cld_cug_test() ",
+           "(with columns 'measure' and 'significant')", call. = FALSE)
+    }
+  }
   validated <- cug$measure[cug$significant]
 
   col_for <- c(degree = "total_degree", betweenness = "betweenness",
@@ -67,12 +97,15 @@ cld_leverage <- function(x, top = 3, alpha = 0.05, nsim = 1000, seed = NULL) {
   part <- cld_loop_participation(x, share = FALSE)
   families <- list()
   for (mv in validated) {
+    if (!mv %in% names(col_for)) {
+      stop("unknown centrality measure in `cug`: ", mv, call. = FALSE)
+    }
     families[[mv]] <- cent[[col_for[[mv]]]]
   }
   families[["n_reinforcing"]] <- part$n_reinforcing
   families[["n_balancing"]] <- part$n_balancing
 
-  if (length(validated) == 0L) {
+  if (length(validated) == 0L && !is.null(cug) && nrow(cug) > 0L) {
     warning("no centrality measure passed the CUG validation; triangulating ",
             "on loop participation alone", call. = FALSE)
   }
