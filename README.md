@@ -110,6 +110,39 @@ Rendering of the full diagram and of its sub-components with base R graphics:
 
 ---
 
+## Disclaimer
+
+CLDRana is research software for the **structural analysis of qualitative
+causal loop diagrams**. Its outputs are descriptive indicators of system
+structure, and their interpretation has limits that users must keep in mind:
+
+- **No causal proof.** Loops, participation counts, centrality measures and
+  leverage-factor rankings characterize the *diagram as a network*. They do
+  not demonstrate empirical causal effects, and they are not a substitute for
+  domain expertise, stakeholder validation, or system dynamics simulation.
+- **Leverage points are heuristic.** The triangulated leverage factors depend
+  on which centrality measures pass the CUG validation. On small or sparse
+  diagrams, measures may legitimately fail validation (random graphs of the
+  same size are indistinguishable from the observed one), and the analysis
+  then rests on loop participation alone. Always inspect the validation table
+  and the per-family ranks before drawing conclusions.
+- **FCLD weights are estimates.** Weights returned by `cld_fuzzy()` are
+  inferred from the diagram's topology by a stochastic random-walk procedure.
+  They represent *structural importance* inferred by the algorithm — not
+  elicited causal strengths and not empirical magnitudes. Assess their
+  stability with `cld_fuzzy_stability()` before interpreting them, and report
+  the algorithm parameters used.
+- **Signed measures depend on conventions.** The signed options
+  (`signed`, `beta`) encode interpretive choices (e.g., which links may be
+  traversed, how ties to well-connected variables are weighted). Choose and
+  report them deliberately.
+- **Stochastic reproducibility.** Functions with random components
+  (`cld_fuzzy`, `cld_cug_test`, `cld_leverage`) are reproducible only when a
+  `seed` is set; results without a seed may vary across runs.
+
+CLDRana is provided "as is", without warranty of any kind. The authors accept
+no liability for decisions made on the basis of the package's outputs.
+
 ## Installation
 
 ```r

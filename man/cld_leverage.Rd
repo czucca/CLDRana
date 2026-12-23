@@ -28,8 +28,8 @@ meaning the full battery of candidates: \code{"degree"}, \code{"betweenness"},
 \code{"eigenvector"}, and — when \code{signed = TRUE} — the signed-network
 measures \code{"n_positive"}, \code{"n_negative"}, \code{"betweenness_positive"} (and
 \code{"bonacich"} when \code{beta} is supplied). Pass a subset to restrict the
-battery, or \code{NULL}-length zero \code{character(0)} to skip centrality
-evidence entirely and triangulate on loop participation alone.}
+battery, or \code{character(0)} to skip centrality evidence entirely and
+triangulate on loop participation alone.}
 
 \item{cug}{Optional pre-computed validation table, as returned by
 \code{\link[=cld_cug_test]{cld_cug_test()}}. When supplied, no simulation is re-run and the table is
