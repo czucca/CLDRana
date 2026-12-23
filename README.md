@@ -7,8 +7,8 @@ models used in system dynamics. CLDRana imports CLDs from three sources —
 signed edge-list data frames, `igraph` objects, and `network` objects — into a
 common validated data object (class `cldrana`), and builds its analyses on top
 of it. The package runs on base R with **no required dependencies**;
-`igraph` and `network` are optional (`Suggests`), loaded only when using the
-Girvan–Newman algorithm or importing `network` objects respectively.
+`igraph` and `network` are optional (import layer), `ggplot2` and `ggraph`
+optional (visualization).
 
 Development follows a four-component roadmap. Components 1 (loops) is
 implemented; components 2–4 are specified and under development.
@@ -126,14 +126,21 @@ authors' published work.
   and kappa-based alternatives presuppose ground-truth communities and are
   deferred.
 
-## Component 4 — Visualization *(planned)*
+## Component 4 — Visualization *(implemented)*
 
-Rendering of the full diagram and of its sub-components with base R graphics:
+Base-R-philosophy rendering of the full diagram and of its sub-components,
+using the optional `ggplot2` + `ggraph` stack (the `network`-style Kumu
+aesthetic from Zucca et al. 2023: labelled nodes, curved polarity-labelled
+arrows, loops drawn as circles):
 
-- **`cld_plot(x)`** — the entire CLD (nodes, signed arrows, layout control).
-- Sub-component views: individual feedback loops with polarity colouring,
-  strongly connected clusters, and leverage-factor highlighting in the style
-  of Zucca et al. (2023).
+- **`cld_plot(x, layout, coords, ...)`** — the entire CLD: spring
+  (force-directed), circular, or user-supplied coordinates; curved arrows
+  labelled + / -; polarity colour coding.
+- **`cld_plot_loops(x, loops, include_rest, ...)`** — the loop-centric view:
+  every selected loop is laid out **as a circle** (its variables evenly
+  spaced on the ring), dashed rings coloured by loop polarity (blue =
+  reinforcing, orange = balancing), variables shared across loops drawn
+  once, and non-loop variables faded onto an outer ring.
 
 ---
 

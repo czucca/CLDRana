@@ -1,0 +1,60 @@
+## tests/test-plot.R — cld_plot() and cld_plot_loops() (ggplot2/ggraph)
+library(CLDRana)
+if (!requireNamespace("ggraph", quietly = TRUE) ||
+    !requireNamespace("ggplot2", quietly = TRUE)) {
+  cat("test-plot.R: SKIPPED (ggplot2/ggraph not installed)\n")
+} else {
+  pop <- import_cld(data.frame(
+    from = c("Population", "Births", "Population", "Deaths"),
+    to = c("Births", "Population", "Deaths", "Population"),
+    sign = c("+", "+", "+", "-"), stringsAsFactors = FALSE))
+
+  ## cld_plot: all layouts return ggplot objects ------------------------------
+  p1 <- cld_plot(pop, seed = 1)
+  stopifnot(inherits(p1, "ggplot"))
+  p2 <- cld_plot(pop, layout = "circular")
+  stopifnot(inherits(p2, "ggplot"))
+  p3 <- cld_plot(pop, coords = cbind(seq(-1, 1, length.out = 3),
+                                     rep(0, 3)))
+  stopifnot(inherits(p3, "ggplot"))
+
+  ## cld_plot_loops: all loops, subset by id, subset by index, rest off -------
+  p4 <- cld_plot_loops(pop)
+  stopifnot(inherits(p4, "ggplot"))
+  p5 <- suppressWarnings(cld_plot_loops(pop, loops = "loop_1",
+                                        include_rest = FALSE))
+  stopifnot(inherits(p5, "ggplot"))
+  p6 <- suppressWarnings(cld_plot_loops(pop, loops = 2))
+  stopifnot(inherits(p6, "ggplot"))
+
+  ## reproducibility of the spring layout with a seed -------------------------
+  p7 <- cld_plot(pop, seed = 1)
+  d1 <- ggplot2::layer_data(p1)
+  d7 <- ggplot2::layer_data(p7)
+  ## layer_data returns edge drawing data; compare x/y positions
+  stopifnot(identical(d1[order(d1$group), c("x", "y")],
+                      d7[order(d7$group), c("x", "y")]))
+
+  ## errors --------------------------------------------------------------------
+  expect_error <- function(expr, pattern) {
+    res <- tryCatch(expr, error = function(e) e)
+    stopifnot(inherits(res, "error"))
+    stopifnot(grepl(pattern, conditionMessage(res), fixed = TRUE))
+  }
+  expect_error(cld_plot("nope"), "must be a causal loop diagram")
+  expect_error(cld_plot(pop, layout = "radial"), "'arg' should be one of")
+  expect_error(cld_plot(pop, coords = matrix(1, 2, 2)),
+               "`coords` must be a numeric n x 2 matrix")
+  expect_error(cld_plot_loops("nope"), "must be a causal loop diagram")
+  expect_error(cld_plot_loops(pop, loops = "loop_99"),
+               "unknown loop identifier")
+  expect_error(cld_plot_loops(pop, loops = 99), "out of range")
+
+  ## a diagram with a self-loop still plots ------------------------------------
+  self <- import_cld(data.frame(from = "A", to = "A", sign = "+",
+                                stringsAsFactors = FALSE))
+  ps <- suppressWarnings(cld_plot_loops(self))
+  stopifnot(inherits(ps, "ggplot"))
+
+  cat("test-plot.R: all tests passed\n")
+}
