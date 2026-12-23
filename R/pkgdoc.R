@@ -7,8 +7,8 @@
 #' which the package provides feedback-loop enumeration and counting,
 #' loop-participation and leverage-point analysis with CUG-validated
 #' centrality measures, Fuzzy Causal Loop Diagrams (FCLDs) whose edge weights
-#' are learned from the diagram's own structure, and (planned) community
-#' detection and visualization layers.
+#' are learned from the diagram's own structure, plus a fuzzy flow capacity
+#' pre-processing layer for community detection.
 #'
 #' @details
 #' # Disclaimer

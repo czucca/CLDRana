@@ -105,10 +105,26 @@ authors' published work.
   weighted betweenness (causal distance = inverse importance) and weighted
   eigenvector centrality: the FCLD-side evidence for leverage-point analysis,
   same shape as `cld_centrality()`.
-- **FCP / community detection** *(planned)* — the customizable flow capacity
-  pre-processing of Bucci Cintra, Zucca & Kaymak (FUZZ-IEEE 2025) on top of
-  the FCLD weights, with directed modularity, NMI and kappa quality
-  functions.
+- **`cld_fcp(x, algorithm, alpha_range, runs, training, seed)`**
+  *(implemented)* — the customizable Flow Capacity Pre-processing of Bucci
+  Cintra, Zucca & Kaymak (FUZZ-IEEE 2025, Algorithm 1) on top of the FCLD:
+  the weight magnitudes are the flow, the flow-directed interaction index
+  (`cld_flow_interaction()`) is blended with the adjacency as
+  `F = alpha * A + (1 - alpha) * I^D`, and the mixing parameter alpha is
+  tuned on a training set by maximizing directed modularity
+  (`cld_modularity()`, Leicht & Newman 2008). Detection algorithms:
+  `"louvain"` (default — a directed, weighted local-moving Louvain
+  implemented in the package, since igraph's Louvain/Leiden are
+  undirected-only) and `"girvan_newman"` (igraph's directed hierarchical
+  method).
+- **`cld_fcp_benchmark(n, tau1, tau2, mu, ...)`** *(implemented)* — the
+  paper's modified LFR benchmark: directed graphs with planted
+  ground-truth communities (mixing parameter `mu`) and max-flow edge
+  weights (`w_ij = maxflow(i, j)`, Edmonds–Karp in base R), returned
+  directly consumable by `cld_fcp()`.
+- Limitation (documented): modularity is the only quality function — NMI-
+  and kappa-based alternatives presuppose ground-truth communities and are
+  deferred.
 
 ## Component 4 — Visualization *(planned)*
 
@@ -193,6 +209,18 @@ devtools::install_github("czucca/CLDRana")
 - **Betweenness computation** — Brandes, U. (2001). A faster algorithm for
   betweenness centrality. *Journal of Mathematical Sociology*, 25(2), 163–177
   (shortest-path counting, which our directed implementation follows).
+- **Directed modularity & community detection** — Leicht, E. A., & Newman,
+  M. E. J. (2008). Community structure in directed networks. *Physical
+  Review Letters*, 100(11), 118703; Blondel, V. D., Guillaume, J.-L.,
+  Lambiotte, R., & Lefebvre, E. (2008). Fast unfolding of communities in
+  large networks. *Journal of Statistical Mechanics*, 2008(10), P10008
+  (Louvain, reimplemented in directed weighted form); Girvan, M., &
+  Newman, M. E. J. (2002). Community structure in social and biological
+  networks. *PNAS*, 99(12), 7821–7826 (Girvan–Newman).
+- **Benchmark generator** — Lancichinetti, A., Fortunato, S., & Radicchi,
+  F. (2008). Benchmark graphs for testing community detection algorithms.
+  *Physical Review E*, 78(4), 046110 (modified LFR, directed + max-flow
+  weights).
 - **Weighted shortest paths** — Dijkstra, E. W. (1959). A note on two problems
   in connexion with graphs. *Numerische Mathematik*, 1(1), 269–271.
 - **Random walks and transition matrices (FCLD)** — Masuda, N., Porter, M.

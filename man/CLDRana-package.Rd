@@ -12,8 +12,8 @@ objects into a common validated data object (class \code{cldrana}), on top of
 which the package provides feedback-loop enumeration and counting,
 loop-participation and leverage-point analysis with CUG-validated
 centrality measures, Fuzzy Causal Loop Diagrams (FCLDs) whose edge weights
-are learned from the diagram's own structure, and (planned) community
-detection and visualization layers.
+are learned from the diagram's own structure, plus a fuzzy flow capacity
+pre-processing layer for community detection.
 }
 \section{Disclaimer}{
 CLDRana is research software for the structural analysis of qualitative
@@ -41,6 +41,14 @@ The package is provided "as is", without warranty of any kind; the authors
 accept no liability for decisions made on the basis of its outputs.
 }
 
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://github.com/czucca/CLDRana}
+  \item Report bugs at \url{https://github.com/czucca/CLDRana/issues}
+}
+
+}
 \author{
 \strong{Maintainer}: Claudia Zucca \email{claudia.zucca@hotmail.it}
 
