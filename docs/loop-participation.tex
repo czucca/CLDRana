@@ -1,0 +1,274 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+\newcommand{\cyc}{\mathcal{L}}
+\newcommand{\sgn}{\sigma}
+\newcommand{\Tau}{\mathrm{T}}
+
+\title{Loop participation in signed causal loop diagrams:\\
+definitions, properties, and computation\\
+\large A methods note for the \textsf{CLDRana} package}
+\author{Claudia Zucca}
+\date{23 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This note formalizes \emph{loop participation}, a node-level quantity for signed
+causal loop diagrams (CLDs): the number of simple feedback loops in which a
+variable occurs, stratified by loop polarity (reinforcing vs.\ balancing). We
+give formal definitions, characterize the support of the quantity through the
+strongly connected components of the diagram, state complexity results, relate
+the measure to standard centrality indices, and describe the computation used in
+\textsf{CLDRana}. The computation itself is classical cycle enumeration
+(Johnson, 1975); the formalization of polarity-stratified participation with an
+explicit share for signed CLDs is the contribution of this note, and it
+formalizes a practice that has appeared only informally in the recent applied
+literature.
+\end{abstract}
+
+\section{Setting}
+
+A causal loop diagram is modelled as a \emph{signed directed graph}
+$D = (V, E, \sgn)$, where $V$ is the set of variables, $E \subseteq V \times V$
+the set of directed causal links, and
+$\sgn \colon E \to \{+1, -1\}$ assigns to each link its causal polarity.
+Write $n = |V|$ and $m = |E|$. The neighbourhood of $v$ is
+$N^+(v) = \{ w : (v, w) \in E \}$.
+
+\section{Loops and polarity}
+
+\begin{definition}[Simple directed cycle, loop]\label{def:loop}
+A \emph{simple directed cycle} is a sequence
+$L = (v_1, v_2, \dots, v_k)$ of distinct nodes with
+$(v_i, v_{i+1}) \in E$ for $1 \le i < k$ and $(v_k, v_1) \in E$.
+The \emph{length} of $L$ is $\ell(L) = k \ge 1$; the case $k = 1$ is a
+\emph{self-loop} and requires $(v_1, v_1) \in E$. Two cycles that differ only
+by a cyclic rotation of their node sequence represent the same \emph{loop};
+we write $[L]$ for this equivalence class and let
+$\cyc(D) = \{ [L] \}$ denote the set of loops of $D$. Unless stated otherwise,
+all loops are simple: no node repeats within a loop.
+\end{definition}
+
+\begin{definition}[Loop polarity]\label{def:polarity}
+The \emph{polarity} of a loop $L = (v_1, \dots, v_k)$ is the product of its
+link polarities,
+\[
+\pi(L) \;=\; \prod_{i=1}^{k} \sgn\bigl((v_i, v_{i+1})\bigr),
+\qquad v_{k+1} := v_1 .
+\]
+$L$ is \emph{reinforcing} if $\pi(L) = +1$ and \emph{balancing} if
+$\pi(L) = -1$. We write $\cyc^+(D)$ and $\cyc^-(D)$ for the two classes, so
+that $|\cyc(D)| = |\cyc^+(D)| + |\cyc^-(D)|$.
+\end{definition}
+
+This is the standard sign-algebra convention for feedback loops: the loop is
+reinforcing when an even number (possibly zero) of its links is negative,
+balancing otherwise, since $\pi(L) = (-1)^{\#\{\text{negative links}\}}$.
+
+\section{Loop participation}
+
+\begin{definition}[Loop participation]\label{def:participation}
+For a variable $v \in V$ define its \emph{loop participation}
+\[
+\Tau(v) \;=\; \bigl|\{\, [L] \in \cyc(D) \;:\; v \in V(L) \,\}\bigr|,
+\]
+the number of loops in which $v$ occurs. Its \emph{polarity-stratified}
+versions are
+\[
+\Tau^{+}(v) = \bigl|\{ [L] \in \cyc^{+}(D) : v \in V(L) \}\bigr|,
+\qquad
+\Tau^{-}(v) = \bigl|\{ [L] \in \cyc^{-}(D) : v \in V(L) \}\bigr|,
+\]
+with $\Tau^{+}(v) + \Tau^{-}(v) = \Tau(v)$. The \emph{participation share} of
+$v$ is $\phi(v) = \Tau(v) \,/\, |\cyc(D)|$, the fraction of all loops that
+contain $v$ ($0$ if the diagram has no loops).
+\end{definition}
+
+Interpretation in system dynamics terms: variables with high
+$\Tau^{+}(v)$ are embedded in many \emph{growth-engine} (reinforcing)
+mechanisms; variables with high $\Tau^{-}(v)$ participate in many
+\emph{regulatory} (balancing) mechanisms. The two stratified counts separate
+roles that a raw count conflates.
+
+\begin{proposition}[Support]\label{prop:scc}
+$\Tau(v) \ge 1$ if and only if $v$ has a self-loop or $v$ belongs to a
+strongly connected component of $D$ with at least two nodes.
+Consequently $\Tau(v) = 0$ exactly on the set of variables that lie outside
+all cyclic components.
+\end{proposition}
+
+\begin{proof}
+If $(v,v) \in E$, the single-node cycle witnesses $\Tau(v) \ge 1$. If $v$ lies
+in a strongly connected component $C$ with $|C| \ge 2$, there is a directed
+path from $v$ to some $w \in C \setminus \{v\}$ and one from $w$ back to $v$;
+a shortest such closed walk through $v$ is a simple cycle, hence a loop
+containing $v$. Conversely, if $L = (v_1, \dots, v_k)$, $k \ge 2$, is a loop
+containing $v$, then any two nodes of $L$ are mutually reachable, so all nodes
+of $L$ lie in one strongly connected component of size $\ge 2$ containing $v$.
+\end{proof}
+
+\begin{proposition}[Incidence identity]\label{prop:incidence}
+$\sum_{v \in V} \Tau(v) = \sum_{[L] \in \cyc(D)} \ell(L)$, and the same
+identity holds within each polarity class.
+\end{proposition}
+
+\begin{proof}
+Both sides count the set
+$\{ (v, [L]) : v \in V(L) \}$ of node--loop incidences, once by summing over
+nodes, once by summing over loops.
+\end{proof}
+
+\begin{remark}[Complexity]\label{rem:complexity}
+$D$ may contain exponentially many loops in $n$ and $m$; deciding how many
+simple cycles a digraph has is \#P-complete, and exact counting of the cycles
+through a fixed vertex is intractable in general. The quantities above are
+therefore defined through \emph{enumeration} and are computed by
+Algorithm~\ref{alg:dfs} with two safeguards: an optional length bound
+$\ell_{\max}$ (all loops of length $\le \ell_{\max}$ are reported exactly, and
+participation is reported \emph{relative to that bound}), and suitability for
+the sparse, small-to-medium digraphs typical of CLDs, where full enumeration is
+fast in practice.
+\end{remark}
+
+\section{Loop participation is not a centrality}
+
+Standard centrality indices grade \emph{position} in the graph: degree counts
+incident links (local), betweenness counts shortest paths routed through a node
+(path-based), eigenvector centrality counts adjacency to well-connected nodes
+(spectral). None coincides with $\Tau$, which counts membership in closed
+causal chains. Two structural divergences, verified computationally on the
+example of Section~\ref{sec:example}, show the rankings differ in both
+directions:
+\begin{enumerate}
+\item A node with high degree but no feedback: the fan source $G$ below has
+degree $3$ yet $\Tau(G) = 0$, while lower-degree nodes inside cycles have
+$\Tau > 0$.
+\item A node routed through but not embedded in feedback: the bridge node $K$
+has positive betweenness yet $\Tau(K) = 0$, while cycle nodes $B$ and $C$ have
+zero betweenness and $\Tau(B) = \Tau(C) = 4$.
+\end{enumerate}
+Eigenvector centrality is the closest relative (both concentrate inside dense
+cyclic cores, by Proposition~\ref{prop:scc}), but it also rewards influence
+from outside any cycle, and it is sign-blind when computed on
+$|A|$; $\Tau$ is defined on the cyclic part of the diagram only.
+Loop participation should therefore be reported \emph{alongside} centrality
+measures, not merged with them into a composite score.
+
+\section{Computation}\label{sec:computation}
+
+Loops are enumerated by a depth-first search from each start node with
+canonical deduplication (Algorithm~\ref{alg:dfs}), a direct implementation of
+Johnson's enumeration principle (Johnson, 1975). Each recorded loop is
+\emph{canonically rotated} so that its lexicographically smallest node comes
+first; the resulting string key is unique per loop
+(Definition~\ref{def:loop}), which prevents reporting the same loop once per
+starting node. Polarity is then evaluated from the edge signs, and
+Definition~\ref{def:participation} is applied by a single pass over the
+enumerated loops.
+
+\begin{figure}[h]
+\begin{quote}\small
+\textbf{Algorithm 1: Loop enumeration with length bounds}
+$1 \le \ell_{\min} \le \ell_{\max} \le n$. Setting $\ell_{\min} = 2$ excludes
+self-loops; $\ell_{\max} = n$ (the default) admits all loops.
+\begin{enumerate}
+\item adj $\gets$ adjacency list of $D$; $S \gets \emptyset$ (seen keys)
+\item for each $s \in V$: DFS$(v, P)$ with $P$ the current path, starting as
+$(s)$:
+\begin{enumerate}
+\item for each $w \in N^+(v)$:
+\begin{enumerate}
+\item if $w = s$ and $\ell(P) \ge \ell_{\min}$ and $\ell(P) \le \ell_{\max}$:
+let $\kappa$ be the canonical rotation of $P$;
+if $\kappa \notin S$, set $S \gets S \cup \{\kappa\}$ and emit $\kappa$;
+\item else if $w \notin P$: recurse DFS$(w,\, P \cdot w)$.
+\end{enumerate}
+\end{enumerate}
+\end{enumerate}
+\end{quote}
+\label{alg:dfs}
+\end{figure}
+
+The same quantities can be obtained with general-purpose tooling:
+\texttt{igraph::simple\_cycles()} (R) and NetworkX's
+\texttt{simple\_cycles()} (Python) enumerate simple directed cycles; the
+polarity stratification and participation counts of
+Definition~\ref{def:participation} are then computed from the enumeration.
+
+\section{Relation to prior work}
+
+The enumeration algorithm is classical: Johnson (1975)
+gave the standard backtracking method for listing all elementary circuits of a
+directed graph. Node-level \emph{loop participation} has appeared as an
+analysis quantity in recent applied work: Park et al.\ (2026)
+contrast ``node- and edge-level loop participation'' between symptom-network
+groups, and the \textsf{CausalLoopAnalytics} package computes participation
+counts as an ingredient of its leverage-point heuristic. What has not been
+stated formally, to our knowledge, is the definition of participation as a
+node-level metric on \emph{signed} CLDs with polarity stratification
+($\Tau^{+}, \Tau^{-}$) and share ($\phi$), together with its structural
+characterization (Propositions~\ref{prop:scc} and \ref{prop:incidence}) and
+its explicit distinction from centrality. This note supplies that
+formalization for \textsf{CLDRana}.
+
+\section{Worked example}\label{sec:example}
+
+Consider $V = \{A, B, C, D, E, G, H, I, J, K, L\}$ with links
+\[
+A \xrightarrow{+} B,\; B \xrightarrow{+} A,\;
+A \xrightarrow{+} C,\; C \xrightarrow{+} A,\;
+B \xrightarrow{+} C,\; C \xrightarrow{-} B,\;
+D \xrightarrow{-} A,\; A \xrightarrow{+} E,\;
+E \xrightarrow{+} D,\;
+G \xrightarrow{+} H, I, J,\;
+H \xrightarrow{+} K,\; K \xrightarrow{+} L .
+\]
+The loop set consists of six loops: $\cyc^{+} = \{ AB, AC, ABC \}$ and
+$\cyc^{-} = \{ CB, CBA, AEDA \}$. Participation:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lccccccccc}
+\toprule
+ & $A$ & $B$ & $C$ & $D$ & $E$ & $G$ & $H$ & $K$ & others \\
+\midrule
+$\Tau(v)$   & 5 & 4 & 4 & 1 & 1 & 0 & 0 & 0 & 0 \\
+$\Tau^{+}(v)$ & 3 & 2 & 2 & 0 & 0 & 0 & 0 & 0 & 0 \\
+$\Tau^{-}(v)$ & 2 & 2 & 2 & 1 & 1 & 0 & 0 & 0 & 0 \\
+$\phi(v)$   & 5/6 & 4/6 & 4/6 & 1/6 & 1/6 & 0 & 0 & 0 & 0 \\
+\midrule
+degree      & 6 & 4 & 4 & 2 & 2 & 3 & 2 & 2 & -- \\
+betweenness & 9 & 0 & 0 & 3 & 3 & 0 & 2 & 2 & -- \\
+\bottomrule
+\end{tabular}
+\caption{Loop participation (Definition~\ref{def:participation}) versus degree
+and betweenness for the worked example. $G$: degree $3$ but no feedback;
+$K$: routed by shortest paths but in no loop; $B$, $C$: in four loops each but
+never on a shortest path.}
+\end{table}
+
+\begin{thebibliography}{9}
+\bibitem[JJohnson (1975)]{johnson1975}
+D.~B. Johnson.
+\newblock Finding all the elementary circuits of a directed graph.
+\newblock \emph{SIAM Journal on Computing}, 4(1):77--84, 1975.
+
+\bibitem[Park et al.\ (2026)]{park2026}
+K.~Park, X.~Li, L.~Waldorp, M.~Lees, and V.~V. Vasconcelos.
+\newblock The role of feedback loops in dynamical symptom networks.
+\newblock \emph{Scientific Reports}, 16:11273, 2026.
+
+\bibitem[Freeman (1978)]{freeman1978}
+L.~C. Freeman.
+\newblock Centrality in social networks conceptual clarification.
+\newblock \emph{Social Networks}, 1(3):215--239, 1978.
+\end{thebibliography}
+
+\end{document}

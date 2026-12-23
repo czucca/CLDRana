@@ -1,7 +1,113 @@
-# CLDRana
-
 <img src="man/figures/logo.png" align="right" height="139" />
 
-CLDRana provides tools for the analysis of causal loop diagrams (CLDs) in R.
-It imports CLDs from edge lists as well as from igraph and network objects.
-Once imported, diagrams can be inspected and analyzed with a consistent set of functions.
+# CLDRana
+
+Tools in R for the analysis of **causal loop diagrams (CLDs)**, the qualitative
+models used in system dynamics. CLDRana imports CLDs from three sources —
+signed edge-list data frames, `igraph` objects, and `network` objects — into a
+common validated data object (class `cldrana`), and builds its analyses on top
+of it. The package is implemented to run on base R with no hard dependencies;
+`igraph` and `network` are loaded only when importing those formats.
+
+Development follows a four-component roadmap. Components 1 (loops) is
+implemented; components 2–4 are specified and under development.
+
+---
+
+## Component 1 — Loops *(implemented)*
+
+Enumeration and classification of feedback loops.
+
+- **`import_cld(x, polarity)`** — imports a CLD from an edge-list data frame
+  (columns `from`, `to`, `sign`), an `igraph` object, or a `network` object.
+  Polarity is read from the `sign` edge attribute, falling back to `weight`;
+  when both exist and disagree a warning is issued and `sign` wins
+  (`polarity = "auto" | "sign" | "weight"`). Validates node names, polarity
+  values and duplicated links; produces the `cldrana` data object.
+- **`cld_loops(x, min_length, max_length)`** — enumerates every simple
+  directed feedback loop, reports the node names of each loop (one row per
+  loop, with the variable names of that loop in the `nodes` column), its
+  length, and its polarity: *reinforcing* when the product of edge signs is
+  positive, *balancing* when negative. Length bounds guard against the
+  exponential growth of the loop set in dense diagrams.
+- **`cld_loop_summary(x)`** — counts loops classified by length (2, 3, 4, ...)
+  and polarity, with totals.
+
+The mathematics (formal definitions, the strongly-connected-component
+characterization of loop structure, complexity results, and the explicit
+distinction from centrality measures) is documented in the methods note
+`docs/loop-participation.pdf` of the package sources.
+
+```r
+library(CLDRana)
+edg <- data.frame(
+  from = c("Population", "Births", "Population", "Deaths"),
+  to   = c("Births", "Population", "Deaths", "Population"),
+  sign = c("+", "+", "+", "-")
+)
+cld  <- import_cld(edg)
+cld_loops(cld)         # one row per loop: node names, length, R/B polarity
+cld_loop_summary(cld)  # counts by length x polarity
+```
+
+## Component 2 — Leverage points *(participation implemented; centralities, CUG tests and triangulation next)*
+
+Identification of strategically important variables, following the
+statistically validated approach of Zucca et al. (2023, *Health & Place*).
+
+- **`cld_loop_participation(x, min_length, max_length, share)`**
+  *(implemented)* — for each variable, how many loops it belongs to, split
+  into `n_reinforcing` (growth engines) and `n_balancing` (regulators), plus
+  its share of all loops. This is the node-level "how many times a node is
+  inside a loop" signal, and the reinforcing/balancing distinction is kept:
+  the two counts are reported separately, never merged. It reuses the loop
+  enumeration engine of component 1 (one enumeration, two consumers) but
+  belongs, conceptually, to the leverage-point analysis.
+- **`cld_centrality(x)`** *(planned)* — degree, betweenness and eigenvector
+  centrality (sign-aware, with a convergence check).
+- **`cld_cug_test(x, measure)`** *(planned)* — conditional uniform graph (CUG)
+  tests: each centrality measure is compared against random networks of the
+  same size and density, so only measures that discriminate the diagram from
+  chance are used.
+- **`cld_leverage(x)`** *(planned)* — triangulates the *validated* centrality
+  measures and the participation counts (per polarity), and reports the
+  variables that rank highest consistently across them. No composite score is
+  baked: the families are presented side by side.
+
+## Component 3 — Fuzzy CLDs *(planned)*
+
+Support for qualitative information on links, based on the authors' published
+work on fuzzy causal loop diagrams (Zucca, Dortmans, Bocsárdi & Kaymak, IPMU
+2026) and on fuzzy flow capacity pre-processing for community detection
+(Bucci Cintra, Zucca & Kaymak, FUZZ-IEEE 2025). Scope: representation of
+qualitative/fuzzy link information in the `cldrana` data model, computational
+analysis over such diagrams, and community detection.
+
+## Component 4 — Visualization *(planned)*
+
+Rendering of the full diagram and of its sub-components with base R graphics:
+
+- **`cld_plot(x)`** — the entire CLD (nodes, signed arrows, layout control).
+- Sub-component views: individual feedback loops with polarity colouring,
+  strongly connected clusters, and leverage-factor highlighting in the style
+  of Zucca et al. (2023).
+
+---
+
+## Installation
+
+```r
+# install.packages("devtools")
+devtools::install_github("czucca/CLDRana")
+```
+
+## References
+
+- Zucca, C., et al. (2023). Outdoor nature-based play in early learning and
+  childcare centres: Identifying the determinants of implementation using
+  causal loop diagrams and social network analysis. *Health & Place*, 79,
+  102955.
+- Johnson, D. B. (1975). Finding all the elementary circuits of a directed
+  graph. *SIAM Journal on Computing*, 4(1), 77–84.
+- Park, K., et al. (2026). The role of feedback loops in dynamical symptom
+  networks. *Scientific Reports*, 16, 11273.
